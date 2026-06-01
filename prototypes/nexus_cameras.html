@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NEXUS · Cameras</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:      #0d0e10;
+    --surface: #161719;
+    --surface2:#1e2024;
+    --border:  rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.14);
+    --accent:  #f5a623;
+    --accent2: #ff6b35;
+    --text:    #f0ede8;
+    --text2:   #8a8882;
+    --text3:   #4a4845;
+    --green:   #4caf7d;
+    --blue:    #4a9eff;
+    --red:     #ff4f4f;
+    --mono:    'Space Mono', monospace;
+    --sans:    'DM Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: var(--sans); max-width: 420px;
+    margin: 0 auto; min-height: 100vh; overflow-x: hidden;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 20px 14px; position: sticky; top: 0;
+    background: var(--bg); z-index: 100; border-bottom: 1px solid var(--border);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; }
+  .back-btn {
+    width: 32px; height: 32px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .back-btn svg { width: 14px; height: 14px; stroke: var(--text2); fill: none; stroke-width: 2; }
+  .page-title { font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: 0.12em; }
+  .topbar-right { display: flex; gap: 8px; align-items: center; }
+  .icon-btn {
+    width: 32px; height: 32px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .icon-btn:hover { border-color: var(--border2); }
+  .icon-btn svg { width: 14px; height: 14px; stroke: var(--text2); fill: none; stroke-width: 1.8; }
+  .icon-btn.active svg { stroke: var(--accent); }
+
+  /* SCROLL AREA */
+  .scroll-area { padding-bottom: 90px; }
+
+  /* STATS STRIP */
+  .stats-strip {
+    display: flex; gap: 10px; padding: 14px 20px;
+  }
+  .stat-pill {
+    flex: 1; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .stat-pill-val {
+    font-family: var(--mono); font-size: 16px; font-weight: 700;
+  }
+  .stat-pill-val.green { color: var(--green); }
+  .stat-pill-val.amber { color: var(--accent); }
+  .stat-pill-val.red   { color: var(--red); }
+  .stat-pill-label { font-size: 10px; color: var(--text3); font-family: var(--mono); letter-spacing: 0.06em; }
+
+  /* FILTER TABS */
+  .filter-tabs {
+    display: flex; gap: 8px; padding: 0 20px 14px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .filter-tabs::-webkit-scrollbar { display: none; }
+  .filter-tab {
+    flex-shrink: 0; padding: 6px 14px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; font-size: 12px; color: var(--text2);
+    cursor: pointer; font-family: var(--mono); font-weight: 400;
+    letter-spacing: 0.05em; transition: all 0.15s; white-space: nowrap;
+  }
+  .filter-tab.active {
+    background: rgba(245,166,35,0.1); border-color: var(--accent); color: var(--accent);
+  }
+
+  /* VIEW TOGGLE */
+  .view-toggle {
+    display: flex; gap: 6px; padding: 0 20px 14px; align-items: center;
+  }
+  .view-toggle-label { font-size: 11px; color: var(--text3); font-family: var(--mono); flex: 1; letter-spacing: 0.06em; }
+  .view-btn {
+    width: 30px; height: 30px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 7px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .view-btn.active { background: var(--surface2); border-color: var(--border2); }
+  .view-btn svg { width: 14px; height: 14px; stroke: var(--text3); fill: none; stroke-width: 1.8; }
+  .view-btn.active svg { stroke: var(--accent); }
+
+  /* CAMERA GRID — 2-up */
+  .cam-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; padding: 0 20px;
+  }
+  .cam-grid.single-col {
+    grid-template-columns: 1fr;
+  }
+
+  /* CAMERA CARD */
+  .cam-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; cursor: pointer;
+    transition: border-color 0.15s; position: relative;
+  }
+  .cam-card:hover { border-color: var(--border2); }
+  .cam-card.motion { border-color: rgba(255,79,79,0.4); }
+  .cam-card.offline { opacity: 0.5; }
+
+  /* FEED AREA */
+  .cam-feed {
+    width: 100%; aspect-ratio: 16/9;
+    background: #080a0d; position: relative; overflow: hidden;
+  }
+  .cam-feed img {
+    width: 100%; height: 100%; object-fit: cover;
+    display: block; transition: opacity 0.3s;
+  }
+  .cam-feed img.loading { opacity: 0.4; }
+
+  /* PLACEHOLDER (no stream) */
+  .cam-placeholder {
+    width: 100%; height: 100%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 6px;
+  }
+  .cam-placeholder svg { width: 22px; height: 22px; stroke: var(--text3); fill: none; stroke-width: 1.5; }
+  .cam-placeholder-text { font-size: 9px; color: var(--text3); font-family: var(--mono); letter-spacing: 0.08em; }
+
+  /* OVERLAYS */
+  .cam-overlay-top {
+    position: absolute; top: 0; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 8px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.6), transparent);
+  }
+  .rec-badge {
+    display: flex; align-items: center; gap: 4px;
+    font-family: var(--mono); font-size: 8px; font-weight: 700;
+    letter-spacing: 0.1em; color: #fff;
+  }
+  .rec-dot {
+    width: 5px; height: 5px; border-radius: 50%; background: var(--red);
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.2} }
+  .cam-res { font-family: var(--mono); font-size: 8px; color: rgba(255,255,255,0.4); }
+
+  .cam-overlay-bottom {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 16px 8px 6px;
+    background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+  }
+  .motion-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(255,79,79,0.85); border-radius: 4px;
+    padding: 2px 7px; font-family: var(--mono); font-size: 8px;
+    font-weight: 700; color: #fff; letter-spacing: 0.08em;
+  }
+  .offline-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(74,72,69,0.85); border-radius: 4px;
+    padding: 2px 7px; font-family: var(--mono); font-size: 8px;
+    color: var(--text3); letter-spacing: 0.08em;
+  }
+
+  /* CARD INFO */
+  .cam-info {
+    padding: 8px 10px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cam-info-left {}
+  .cam-name { font-size: 12px; font-weight: 600; color: var(--text); }
+  .cam-meta { font-size: 10px; color: var(--text3); font-family: var(--mono); margin-top: 1px; }
+  .cam-expand {
+    width: 24px; height: 24px; background: var(--surface2); border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cam-expand svg { width: 11px; height: 11px; stroke: var(--text3); fill: none; stroke-width: 2; }
+
+  /* FULLSCREEN MODAL */
+  .fullscreen-modal {
+    position: fixed; inset: 0; background: #000; z-index: 500;
+    display: flex; flex-direction: column;
+    transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+  .fullscreen-modal.open { transform: translateY(0); }
+  .modal-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 20px 12px; background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(8px); z-index: 10;
+  }
+  .modal-title { font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: 0.1em; }
+  .modal-close {
+    width: 32px; height: 32px; background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .modal-close svg { width: 14px; height: 14px; stroke: var(--text2); fill: none; stroke-width: 2; }
+  .modal-feed {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    background: #000; position: relative;
+  }
+  .modal-feed img {
+    width: 100%; height: 100%; object-fit: contain;
+  }
+  .modal-placeholder {
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .modal-placeholder svg { width: 48px; height: 48px; stroke: var(--text3); fill: none; stroke-width: 1.2; }
+  .modal-placeholder-text { font-family: var(--mono); font-size: 11px; color: var(--text3); letter-spacing: 0.1em; }
+  .modal-info-bar {
+    padding: 12px 20px 20px; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px);
+  }
+  .modal-info-row { display: flex; justify-content: space-between; margin-bottom: 10px; }
+  .modal-info-item {}
+  .modal-info-label { font-size: 10px; color: var(--text3); font-family: var(--mono); letter-spacing: 0.08em; margin-bottom: 3px; }
+  .modal-info-val   { font-size: 13px; font-weight: 600; color: var(--text); }
+  .modal-controls { display: flex; gap: 10px; }
+  .modal-btn {
+    flex: 1; padding: 10px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    gap: 8px; cursor: pointer; font-size: 12px; color: var(--text2); font-family: var(--sans);
+    font-weight: 500; transition: all 0.15s;
+  }
+  .modal-btn:hover { border-color: var(--border2); color: var(--text); }
+  .modal-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+  .modal-btn.danger { border-color: rgba(255,79,79,0.2); color: var(--red); }
+
+  /* MOTION EVENTS */
+  .events-section { padding: 16px 20px 0; }
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+  }
+  .section-title { font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 0.12em; text-transform: uppercase; }
+  .section-action { font-size: 12px; color: var(--accent); cursor: pointer; }
+
+  .event-list { display: flex; flex-direction: column; gap: 8px; }
+  .event-row {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px;
+    display: flex; align-items: center; gap: 12px;
+    cursor: pointer; transition: border-color 0.15s;
+  }
+  .event-row:hover { border-color: var(--border2); }
+  .event-row.new { border-color: rgba(255,79,79,0.25); }
+  .event-thumb {
+    width: 48px; height: 34px; border-radius: 6px; background: var(--surface2);
+    overflow: hidden; flex-shrink: 0;
+  }
+  .event-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .event-icon-placeholder {
+    width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  }
+  .event-icon-placeholder svg { width: 14px; height: 14px; stroke: var(--text3); fill: none; stroke-width: 1.5; }
+  .event-info { flex: 1; }
+  .event-name { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .event-time { font-size: 10px; color: var(--text3); font-family: var(--mono); }
+  .event-type-badge {
+    font-size: 9px; font-family: var(--mono); font-weight: 700; letter-spacing: 0.08em;
+    padding: 3px 8px; border-radius: 5px;
+  }
+  .event-type-badge.motion { background: rgba(255,79,79,0.1); color: var(--red); }
+  .event-type-badge.person { background: rgba(74,158,255,0.1); color: var(--blue); }
+  .event-type-badge.vehicle{ background: rgba(245,166,35,0.1); color: var(--accent); }
+  .event-type-badge.animal { background: rgba(76,175,125,0.1); color: var(--green); }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 420px;
+    background: rgba(13,14,16,0.95); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: flex; padding: 10px 0 20px;
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; padding: 6px 0;
+  }
+  .nav-item svg { width: 22px; height: 22px; stroke: var(--text3); fill: none; stroke-width: 1.6; }
+  .nav-item.active svg { stroke: var(--accent); }
+  .nav-label { font-size: 10px; color: var(--text3); font-family: var(--mono); letter-spacing: 0.05em; }
+  .nav-item.active .nav-label { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="back-btn" onclick="history.back()">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    </div>
+    <div class="page-title">CAMERAS</div>
+  </div>
+  <div class="topbar-right">
+    <div class="icon-btn" id="btn-refresh" title="Refresh all feeds">
+      <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+    </div>
+    <div class="icon-btn" id="btn-sound" title="Toggle audio">
+      <svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+    </div>
+  </div>
+</div>
+
+<div class="scroll-area">
+
+  <!-- STATS STRIP -->
+  <div class="stats-strip">
+    <div class="stat-pill">
+      <div class="stat-pill-val green" id="stat-online">6</div>
+      <div class="stat-pill-label">ONLINE</div>
+    </div>
+    <div class="stat-pill">
+      <div class="stat-pill-val red" id="stat-offline">1</div>
+      <div class="stat-pill-label">OFFLINE</div>
+    </div>
+    <div class="stat-pill">
+      <div class="stat-pill-val amber" id="stat-motion">2</div>
+      <div class="stat-pill-label">MOTION</div>
+    </div>
+    <div class="stat-pill">
+      <div class="stat-pill-val" id="stat-recording" style="color:var(--text)">6</div>
+      <div class="stat-pill-label">RECORDING</div>
+    </div>
+  </div>
+
+  <!-- FILTER TABS -->
+  <div class="filter-tabs">
+    <div class="filter-tab active" data-filter="all">All</div>
+    <div class="filter-tab" data-filter="outdoor">Outdoor</div>
+    <div class="filter-tab" data-filter="indoor">Indoor</div>
+    <div class="filter-tab" data-filter="motion">Motion</div>
+    <div class="filter-tab" data-filter="garage">Garage</div>
+  </div>
+
+  <!-- VIEW TOGGLE -->
+  <div class="view-toggle">
+    <div class="view-toggle-label">7 CAMERAS</div>
+    <div class="view-btn active" id="btn-grid2" title="2-column grid">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+    </div>
+    <div class="view-btn" id="btn-grid1" title="Single column">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="8" rx="1"/><rect x="3" y="13" width="18" height="8" rx="1"/></svg>
+    </div>
+  </div>
+
+  <!-- CAMERA GRID -->
+  <div class="cam-grid" id="cam-grid">
+
+    <!-- Camera 1: Front Door -->
+    <div class="cam-card motion" data-entity="camera.front_door" data-location="outdoor"
+         data-name="Front Door" data-res="1080p" onclick="openModal(this)">
+      <div class="cam-feed">
+        <div class="cam-placeholder">
+          <svg viewBox="0 0 24 24"><path d="M23 7 16 12l7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          <div class="cam-placeholder-text">FRONT DOOR</div>
+        </div>
+        <div class="cam-overlay-top">
+          <div class="rec-badge"><div class="rec-dot"></div>REC</div>
+          <div class="cam-res">1080p</div>
+        </div>
+        <div class="cam-overlay-bottom">
+          <div class="motion-badge">⚡ MOTION 4m ago</div>
+        </div>
+      </div>
+      <div class="cam-info">
+        <div class="cam-info-left">
+          <div class="cam-name">Front Door</div>
+          <div class="cam-meta">Outdoor · Active</div>
+        </div>
+        <div class="cam-expand">
+          <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Camera 2: Backyard -->
+    <div class="cam-card" data-entity="camera.backyard" data-location="outdoor"
+         data-name="Backyard" data-res="4K" onclick="openModal(this)">
+      <div class="cam-feed">
+        <div class="cam-placeholder">
+          <svg viewBox="0 0 24 24"><path d="M23 7 16 12l7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          <div class="cam-placeholder-text">BACKYARD</div>
+        </div>
+        <div class="cam-overlay-top">
+          <div class="rec-badge"><div class="rec-dot"></div>REC</div>
+          <div class="cam-res">4K</div>
+        </div>
+      </div>
+      <div class="cam-info">
+        <div class="cam-info-left">
+          <div class="cam-name">Backyard</div>
+          <div class="cam-meta">Outdoor · Active</div>
+        </div>
+        <div class="cam-expand">
+          <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Camera 3: Driveway -->
+    <div class="cam-card motion" data-entity="camera.driveway" data-location="outdoor"
+         data-name="Driveway" data-res="1080p" onclick="openModal(this)">
+      <div class="cam-feed">
+        <div class="cam-placeholder">
+          <svg viewBox="0 0 24 24"><path d="M23 7 16 12l7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          <div class="cam-placeholder-text">DRIVEWAY</div>
+        </div>
+        <div class="cam-overlay-top">
+          <div class="rec-badge"><div class="rec-dot"></div>REC</div>
+          <div class="cam-res">1080p</div>
+        </div>
+        <div class="cam-overlay-bottom">
+          <div class="motion-badge">⚡ VEHICLE 11m ago</div>
+        </div>
+      </div>
+      <div class="cam-info">
+        <div class="cam-info-left">
+          <div class="cam-name">Driveway</div>
+          <div class="cam-meta">Outdoor · Active</div>
+        </div>
+        <div class="cam-expand">
+          <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Camera 4: Living Room -->
+    <div class="cam-card" data-entity="camera.living_room" data-location="indoor"
+         data-name="Living Room" data-res="1080p" onclick="openModal(this)">
+      <div class="cam-feed">
+        <div class="cam-placeholder">
+          <svg viewBox="0 0 24 24"><path d="M23 7 16 12l7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          <div class="cam-placeholder-text">LIVING ROOM</div>
+        </div>
+        <div class="cam-overlay-top">
+          <div class="rec-badge"><div class="rec-dot"></div>REC</div>
+          <div class="cam-res">1080p</div>
+        </div>
+      </div>
+      <div class="cam-info">
+        <div class="cam-info-left">
+          <div class="cam-name">Living Room</div>
+          <div class="cam-meta">Indoor · Active</div>
+        </div>
+        <div class="cam-expand">
+          <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Camera 5: Garage -->
+    <div class="cam-card" data-entity="camera.garage" data-location="garage"
+         data-name="Garage" data-res="1080p" onclick="openModal(this)">
+      <div class="cam-feed">
+        <div class="cam-placeholder">
+          <svg viewBox="0 0 24 24"><path d="M23 7 16 12l7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          <div class="cam-placeholder-text">GARAGE</div>
+        </div>
+        <div class="cam-overlay-top">
+          <div class="rec-badge"><div class="rec-dot"></div>REC</div>
+          <div class="cam-res">1080p</div>
+        </div>
+      </div>
+      <div class="cam-info">
+        <div class="cam-info-left">
+          <div class="cam-name">Garage</div>
+          <div class="cam-meta">Garage · Active</div>
+        </div>
+        <div class="cam-expand">
+          <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Camera 6: Side Gate -->
+    <div class="cam-card" data-entity="camera.side_gate" data-location="outdoor"
+         data-name="Side Gate" data-res="1080p" onclick="openModal(this)">
+      <div class="cam-feed">
+        <div class="cam-placeholder">
+          <svg viewBox="0 0 24 24"><path d="M23 7 16 12l7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          <div class="cam-placeholder-text">SIDE GATE</div>
+        </div>
+        <div class="cam-overlay-top">
+          <div class="rec-badge"><div class="rec-dot"></div>REC</div>
+          <div class="cam-res">1080p</div>
+        </div>
+      </div>
+      <div class="cam-info">
+        <div class="cam-info-left">
+          <div class="cam-name">Side Gate</div>
+          <div class="cam-meta">Outdoor · Active</div>
+        </div>
+        <div class="cam-expand">
+          <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Camera 7: Back Patio (offline) -->
+    <div class="cam-card offline" data-entity="camera.back_patio" data-location="outdoor"
+         data-name="Back Patio" data-res="1080p" onclick="openModal(this)">
+      <div class="cam-feed">
+        <div class="cam-placeholder">
+          <svg viewBox="0 0 24 24"><line x1="1" y1="1" x2="23" y2="23"/><path d="M21 21H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3m3-3h6l2 3h4a2 2 0 0 1 2 2v9.34"/></svg>
+          <div class="cam-placeholder-text">UNAVAILABLE</div>
+        </div>
+        <div class="cam-overlay-bottom" style="padding-bottom:6px;">
+          <div class="offline-badge">OFFLINE</div>
+        </div>
+      </div>
+      <div class="cam-info">
+        <div class="cam-info-left">
+          <div class="cam-name">Back Patio</div>
+          <div class="cam-meta" style="color:var(--red)">Offline · Check device</div>
+        </div>
+        <div class="cam-expand">
+          <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- cam-grid -->
+
+  <!-- MOTION EVENTS -->
+  <div class="events-section">
+    <div class="section-header">
+      <div class="section-title">Recent Events</div>
+      <div class="section-action">View all →</div>
+    </div>
+    <div class="event-list" id="event-list">
+
+      <div class="event-row new">
+        <div class="event-thumb">
+          <div class="event-icon-placeholder">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+        </div>
+        <div class="event-info">
+          <div class="event-name">Front Door</div>
+          <div class="event-time">Today · 8:04 AM</div>
+        </div>
+        <div class="event-type-badge person">PERSON</div>
+      </div>
+
+      <div class="event-row new">
+        <div class="event-thumb">
+          <div class="event-icon-placeholder">
+            <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          </div>
+        </div>
+        <div class="event-info">
+          <div class="event-name">Driveway</div>
+          <div class="event-time">Today · 7:51 AM</div>
+        </div>
+        <div class="event-type-badge vehicle">VEHICLE</div>
+      </div>
+
+      <div class="event-row">
+        <div class="event-thumb">
+          <div class="event-icon-placeholder">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+        </div>
+        <div class="event-info">
+          <div class="event-name">Side Gate</div>
+          <div class="event-time">Today · 6:38 AM</div>
+        </div>
+        <div class="event-type-badge person">PERSON</div>
+      </div>
+
+      <div class="event-row">
+        <div class="event-thumb">
+          <div class="event-icon-placeholder">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          </div>
+        </div>
+        <div class="event-info">
+          <div class="event-name">Backyard</div>
+          <div class="event-time">Yesterday · 11:22 PM</div>
+        </div>
+        <div class="event-type-badge animal">ANIMAL</div>
+      </div>
+
+      <div class="event-row">
+        <div class="event-thumb">
+          <div class="event-icon-placeholder">
+            <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+        </div>
+        <div class="event-info">
+          <div class="event-name">Front Door</div>
+          <div class="event-time">Yesterday · 7:14 PM</div>
+        </div>
+        <div class="event-type-badge motion">MOTION</div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- scroll-area -->
+
+<!-- FULLSCREEN MODAL -->
+<div class="fullscreen-modal" id="fullscreen-modal">
+  <div class="modal-topbar">
+    <div class="modal-title" id="modal-cam-name">CAMERA</div>
+    <div class="modal-close" onclick="closeModal()">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </div>
+  </div>
+  <div class="modal-feed" id="modal-feed">
+    <div class="modal-placeholder">
+      <svg viewBox="0 0 24 24"><path d="M23 7 16 12l7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      <div class="modal-placeholder-text" id="modal-feed-text">CONNECTING...</div>
+    </div>
+  </div>
+  <div class="modal-info-bar">
+    <div class="modal-info-row">
+      <div class="modal-info-item">
+        <div class="modal-info-label">LOCATION</div>
+        <div class="modal-info-val" id="modal-location">—</div>
+      </div>
+      <div class="modal-info-item">
+        <div class="modal-info-label">RESOLUTION</div>
+        <div class="modal-info-val" id="modal-res">—</div>
+      </div>
+      <div class="modal-info-item">
+        <div class="modal-info-label">STATUS</div>
+        <div class="modal-info-val" id="modal-status" style="color:var(--green)">Live</div>
+      </div>
+    </div>
+    <div class="modal-controls">
+      <div class="modal-btn" id="modal-btn-snapshot">
+        <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        Snapshot
+      </div>
+      <div class="modal-btn" id="modal-btn-record">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" style="fill:var(--red)"/></svg>
+        Record
+      </div>
+      <div class="modal-btn danger" id="modal-btn-ptz" style="display:none">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        PTZ
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="nav-item">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span class="nav-label">Home</span>
+  </div>
+  <div class="nav-item active">
+    <svg viewBox="0 0 24 24"><path d="M23 7 16 12l7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+    <span class="nav-label">Cameras</span>
+  </div>
+  <div class="nav-item">
+    <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    <span class="nav-label">Energy</span>
+  </div>
+  <div class="nav-item">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+    <span class="nav-label">Automations</span>
+  </div>
+  <div class="nav-item">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+    <span class="nav-label">Settings</span>
+  </div>
+</div>
+
+<!-- ══════════════════ SCRIPTS ══════════════════ -->
+<script>
+// ─── FILTER TABS ─────────────────────────────────────────────────────────────
+document.querySelectorAll('.filter-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const filter = tab.dataset.filter;
+    document.querySelectorAll('.cam-card').forEach(card => {
+      const loc = card.dataset.location;
+      const hasMotion = card.classList.contains('motion');
+      let show = filter === 'all'
+        || filter === loc
+        || (filter === 'motion' && hasMotion);
+      card.style.display = show ? '' : 'none';
+    });
+  });
+});
+
+// ─── VIEW TOGGLE (1-col / 2-col) ─────────────────────────────────────────────
+document.getElementById('btn-grid2').addEventListener('click', () => {
+  document.getElementById('cam-grid').classList.remove('single-col');
+  document.getElementById('btn-grid2').classList.add('active');
+  document.getElementById('btn-grid1').classList.remove('active');
+});
+document.getElementById('btn-grid1').addEventListener('click', () => {
+  document.getElementById('cam-grid').classList.add('single-col');
+  document.getElementById('btn-grid1').classList.add('active');
+  document.getElementById('btn-grid2').classList.remove('active');
+});
+
+// ─── REFRESH ALL FEEDS ────────────────────────────────────────────────────────
+document.getElementById('btn-refresh').addEventListener('click', () => {
+  refreshAllFeeds();
+  const icon = document.querySelector('#btn-refresh svg');
+  icon.style.transition = 'transform 0.6s';
+  icon.style.transform  = 'rotate(360deg)';
+  setTimeout(() => { icon.style.transform = ''; icon.style.transition = ''; }, 700);
+});
+
+// ─── LIVE FEED LOADING (HA camera proxy) ─────────────────────────────────────
+function loadCameraFeed(card) {
+  const entityId = card.dataset.entity;
+  if (!entityId || card.classList.contains('offline')) return;
+  if (typeof NEXUS_HA === 'undefined') return;
+
+  const imgUrl = NEXUS_HA.getCameraImageUrl(entityId);
+  if (!imgUrl) return;
+
+  const feedEl = card.querySelector('.cam-feed');
+  let img = feedEl.querySelector('img');
+  if (!img) {
+    // Replace placeholder with image
+    img = document.createElement('img');
+    img.className = 'loading';
+    img.onload  = () => img.classList.remove('loading');
+    img.onerror = () => img.classList.add('loading');
+    feedEl.querySelector('.cam-placeholder')?.remove();
+    feedEl.insertBefore(img, feedEl.firstChild);
+  }
+  img.src = imgUrl + '?t=' + Date.now();
+}
+
+function refreshAllFeeds() {
+  document.querySelectorAll('.cam-card:not(.offline)').forEach(loadCameraFeed);
+}
+
+// ─── AUTO-REFRESH thumbnails every 15s ───────────────────────────────────────
+setInterval(refreshAllFeeds, 15000);
+
+// ─── HA STATE BINDING ─────────────────────────────────────────────────────────
+function bindHAStates() {
+  if (typeof NEXUS_HA === 'undefined') return;
+  let online = 0, offline = 0, motion = 0;
+
+  document.querySelectorAll('.cam-card').forEach(card => {
+    const entityId = card.dataset.entity;
+    if (!entityId) return;
+
+    NEXUS_HA.onStateChange(entityId, (state) => {
+      const isOffline = state.state === 'unavailable' || state.state === 'unknown';
+      card.classList.toggle('offline', isOffline);
+
+      // Motion detection — check binary_sensor counterpart
+      const motionId = entityId.replace('camera.', 'binary_sensor.') + '_motion';
+      const motionState = NEXUS_HA.getState(motionId);
+      const hasMotion = motionState?.state === 'on';
+      card.classList.toggle('motion', hasMotion);
+
+      // Update meta text
+      const meta = card.querySelector('.cam-meta');
+      if (meta) {
+        if (isOffline) {
+          meta.textContent = 'Offline · Check device';
+          meta.style.color = 'var(--red)';
+        } else {
+          meta.style.color = '';
+        }
+      }
+      loadCameraFeed(card);
+    });
+  });
+
+  // Update stats
+  NEXUS_HA.onAnyStateChange((entityId) => {
+    if (!entityId.startsWith('camera.')) return;
+    const cards = document.querySelectorAll('.cam-card');
+    let on = 0, off = 0, mot = 0;
+    cards.forEach(c => {
+      if (c.classList.contains('offline')) off++;
+      else on++;
+      if (c.classList.contains('motion')) mot++;
+    });
+    document.getElementById('stat-online').textContent    = on;
+    document.getElementById('stat-offline').textContent   = off;
+    document.getElementById('stat-motion').textContent    = mot;
+    document.getElementById('stat-recording').textContent = on;
+  });
+
+  refreshAllFeeds();
+}
+
+// ─── FULLSCREEN MODAL ─────────────────────────────────────────────────────────
+let _modalRefreshTimer = null;
+
+function openModal(card) {
+  const modal    = document.getElementById('fullscreen-modal');
+  const entityId = card.dataset.entity;
+  const name     = card.dataset.name;
+  const res      = card.dataset.res;
+  const loc      = card.dataset.location;
+  const isOffline = card.classList.contains('offline');
+
+  document.getElementById('modal-cam-name').textContent = name.toUpperCase();
+  document.getElementById('modal-location').textContent = loc.charAt(0).toUpperCase() + loc.slice(1);
+  document.getElementById('modal-res').textContent      = res;
+  document.getElementById('modal-status').textContent   = isOffline ? 'Offline' : 'Live';
+  document.getElementById('modal-status').style.color   = isOffline ? 'var(--red)' : 'var(--green)';
+
+  const feedEl = document.getElementById('modal-feed');
+
+  // Try to load live stream via HA
+  if (!isOffline && typeof NEXUS_HA !== 'undefined') {
+    const streamUrl = NEXUS_HA.getCameraStreamUrl(entityId);
+    feedEl.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = streamUrl;
+    img.style.cssText = 'width:100%;height:100%;object-fit:contain;';
+    feedEl.appendChild(img);
+    // Refresh still image every 5s as fallback
+    _modalRefreshTimer = setInterval(() => {
+      const imgUrl = NEXUS_HA.getCameraImageUrl(entityId);
+      if (imgUrl) img.src = imgUrl + '?t=' + Date.now();
+    }, 5000);
+  } else {
+    feedEl.innerHTML = `
+      <div class="modal-placeholder">
+        <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="${isOffline ? 'var(--red)' : 'var(--text3)'}" stroke-width="1.2">
+          ${isOffline
+            ? '<line x1="1" y1="1" x2="23" y2="23"/><path d="M21 21H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3m3-3h6l2 3h4a2 2 0 0 1 2 2v9.34"/>'
+            : '<path d="M23 7 16 12l7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/>'}
+        </svg>
+        <div class="modal-placeholder-text">${isOffline ? 'CAMERA OFFLINE' : 'CONNECT HA TO VIEW STREAM'}</div>
+      </div>`;
+  }
+
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  // Snapshot button
+  document.getElementById('modal-btn-snapshot').onclick = () => {
+    if (typeof NEXUS_HA === 'undefined') return;
+    const url = NEXUS_HA.getCameraImageUrl(entityId);
+    if (url) window.open(url, '_blank');
+  };
+}
+
+function closeModal() {
+  document.getElementById('fullscreen-modal').classList.remove('open');
+  document.body.style.overflow = '';
+  if (_modalRefreshTimer) { clearInterval(_modalRefreshTimer); _modalRefreshTimer = null; }
+  document.getElementById('modal-feed').innerHTML = `
+    <div class="modal-placeholder">
+      <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="var(--text3)" stroke-width="1.2">
+        <path d="M23 7 16 12l7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/>
+      </svg>
+      <div class="modal-placeholder-text">CONNECTING...</div>
+    </div>`;
+}
+
+// Close modal on backdrop tap (outside the info bar)
+document.getElementById('fullscreen-modal').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('fullscreen-modal')) closeModal();
+});
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  bindHAStates();
+});
+</script>
+
+</body>
+</html>

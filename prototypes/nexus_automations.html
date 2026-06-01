@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NEXUS · Automations</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:      #0d0e10;
+    --surface: #161719;
+    --surface2:#1e2024;
+    --border:  rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.14);
+    --accent:  #f5a623;
+    --accent2: #ff6b35;
+    --text:    #f0ede8;
+    --text2:   #8a8882;
+    --text3:   #4a4845;
+    --green:   #4caf7d;
+    --blue:    #4a9eff;
+    --red:     #ff4f4f;
+    --purple:  #9b72cf;
+    --mono:    'Space Mono', monospace;
+    --sans:    'DM Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: var(--sans); max-width: 420px;
+    margin: 0 auto; min-height: 100vh; overflow-x: hidden;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 20px 14px; position: sticky; top: 0;
+    background: var(--bg); z-index: 100; border-bottom: 1px solid var(--border);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; }
+  .back-btn {
+    width: 32px; height: 32px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .back-btn svg { width: 14px; height: 14px; stroke: var(--text2); fill: none; stroke-width: 2; }
+  .page-title { font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: 0.12em; }
+  .topbar-right { display: flex; gap: 8px; }
+  .icon-btn {
+    width: 32px; height: 32px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .icon-btn:hover { border-color: var(--border2); }
+  .icon-btn svg { width: 14px; height: 14px; stroke: var(--text2); fill: none; stroke-width: 1.8; }
+  .new-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 0 12px; height: 32px;
+    background: rgba(245,166,35,0.1); border: 1px solid rgba(245,166,35,0.3);
+    border-radius: 8px; cursor: pointer; transition: all 0.15s;
+    font-size: 12px; font-weight: 600; color: var(--accent); font-family: var(--sans);
+  }
+  .new-btn:hover { background: rgba(245,166,35,0.18); }
+  .new-btn svg { width: 13px; height: 13px; stroke: var(--accent); fill: none; stroke-width: 2.5; }
+
+  .scroll-area { padding-bottom: 90px; }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 8px; padding: 14px 20px;
+  }
+  .stat-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 8px; text-align: center;
+  }
+  .stat-box-val {
+    font-family: var(--mono); font-size: 18px; font-weight: 700; line-height: 1;
+  }
+  .stat-box-val.green  { color: var(--green); }
+  .stat-box-val.amber  { color: var(--accent); }
+  .stat-box-val.blue   { color: var(--blue); }
+  .stat-box-val.muted  { color: var(--text2); }
+  .stat-box-label { font-size: 9px; color: var(--text3); font-family: var(--mono); letter-spacing: 0.08em; margin-top: 4px; }
+
+  /* CATEGORY TABS */
+  .cat-tabs {
+    display: flex; gap: 8px; padding: 0 20px 14px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .cat-tabs::-webkit-scrollbar { display: none; }
+  .cat-tab {
+    flex-shrink: 0; padding: 6px 14px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; font-size: 12px; color: var(--text2);
+    cursor: pointer; font-family: var(--mono); letter-spacing: 0.05em;
+    transition: all 0.15s; white-space: nowrap;
+  }
+  .cat-tab.active { background: rgba(245,166,35,0.1); border-color: var(--accent); color: var(--accent); }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 20px 10px;
+  }
+  .section-title { font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 0.12em; text-transform: uppercase; }
+  .section-count { font-family: var(--mono); font-size: 10px; color: var(--text3); }
+
+  /* AUTOMATION CARD */
+  .auto-list { display: flex; flex-direction: column; gap: 10px; padding: 0 20px; margin-bottom: 6px; }
+
+  .auto-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; transition: border-color 0.15s;
+  }
+  .auto-card:hover { border-color: var(--border2); }
+  .auto-card.active { border-color: rgba(76,175,125,0.2); }
+  .auto-card.running { border-color: rgba(245,166,35,0.4); }
+
+  .auto-card-header {
+    display: flex; align-items: center; gap: 12px; padding: 14px 14px 10px;
+    cursor: pointer;
+  }
+  .auto-icon-wrap {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .auto-icon-wrap svg { width: 17px; height: 17px; fill: none; stroke-width: 1.7; }
+
+  .auto-icon-wrap.schedule  { background: rgba(245,166,35,0.1); }
+  .auto-icon-wrap.schedule svg { stroke: var(--accent); }
+  .auto-icon-wrap.motion    { background: rgba(255,79,79,0.1); }
+  .auto-icon-wrap.motion svg { stroke: var(--red); }
+  .auto-icon-wrap.security  { background: rgba(155,114,207,0.12); }
+  .auto-icon-wrap.security svg { stroke: var(--purple); }
+  .auto-icon-wrap.energy    { background: rgba(76,175,125,0.1); }
+  .auto-icon-wrap.energy svg { stroke: var(--green); }
+  .auto-icon-wrap.presence  { background: rgba(74,158,255,0.1); }
+  .auto-icon-wrap.presence svg { stroke: var(--blue); }
+  .auto-icon-wrap.custom    { background: var(--surface2); }
+  .auto-icon-wrap.custom svg { stroke: var(--text2); }
+
+  .auto-main { flex: 1; min-width: 0; }
+  .auto-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 2px;
+               white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .auto-trigger-text { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+
+  /* TOGGLE */
+  .auto-toggle {
+    width: 38px; height: 22px; border-radius: 11px;
+    border: 1.5px solid var(--border2); background: var(--surface2);
+    position: relative; cursor: pointer; flex-shrink: 0; transition: all 0.2s;
+  }
+  .auto-toggle.on { background: var(--green); border-color: var(--green); }
+  .auto-toggle::after {
+    content: ''; position: absolute; top: 3px; left: 3px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--text3); transition: all 0.2s;
+  }
+  .auto-toggle.on::after { left: 19px; background: #fff; }
+
+  /* EXPANDED BODY */
+  .auto-body {
+    display: none; border-top: 1px solid var(--border);
+    padding: 12px 14px; animation: fadeIn 0.15s ease;
+  }
+  .auto-body.open { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .auto-detail-row {
+    display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .auto-detail-chip {
+    display: flex; align-items: center; gap: 5px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 7px; padding: 5px 9px;
+    font-size: 11px; color: var(--text2); font-family: var(--mono);
+  }
+  .auto-detail-chip svg { width: 11px; height: 11px; stroke: var(--text3); fill: none; stroke-width: 2; }
+
+  .auto-actions-row { display: flex; gap: 8px; margin-top: 10px; }
+  .auto-action-btn {
+    flex: 1; padding: 8px; border-radius: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 11px; color: var(--text2); font-family: var(--sans); font-weight: 500;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .auto-action-btn:hover { border-color: var(--border2); color: var(--text); }
+  .auto-action-btn.trigger { border-color: rgba(245,166,35,0.25); color: var(--accent); }
+  .auto-action-btn.trigger:hover { background: rgba(245,166,35,0.08); }
+  .auto-action-btn.danger { border-color: rgba(255,79,79,0.2); color: var(--red); }
+  .auto-action-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+  .last-run {
+    font-size: 10px; color: var(--text3); font-family: var(--mono);
+    margin-top: 8px; letter-spacing: 0.04em;
+  }
+  .last-run span { color: var(--text2); }
+
+  /* RUNNING INDICATOR */
+  .running-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(245,166,35,0.1); border: 1px solid rgba(245,166,35,0.25);
+    border-radius: 5px; padding: 2px 8px;
+    font-size: 9px; font-family: var(--mono); color: var(--accent); font-weight: 700;
+    letter-spacing: 0.1em; margin-left: 8px;
+  }
+  .running-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  /* SCHEDULE BUILDER CARD */
+  .schedule-card {
+    margin: 16px 20px 0;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px;
+  }
+  .schedule-card-title {
+    font-family: var(--mono); font-size: 10px; color: var(--text3);
+    letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 14px;
+  }
+  .time-row { display: flex; gap: 10px; margin-bottom: 12px; align-items: center; }
+  .time-label { font-size: 12px; color: var(--text2); width: 52px; font-weight: 500; }
+  .time-input {
+    flex: 1; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; color: var(--text);
+    font-family: var(--mono); font-size: 14px; font-weight: 700; outline: none;
+    text-align: center;
+  }
+  .time-input:focus { border-color: var(--accent); }
+  .day-grid { display: flex; gap: 6px; margin-bottom: 14px; }
+  .day-btn {
+    flex: 1; padding: 7px 2px; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 7px; font-size: 10px; font-family: var(--mono); color: var(--text3);
+    cursor: pointer; text-align: center; transition: all 0.15s; letter-spacing: 0.03em;
+  }
+  .day-btn.sel { background: rgba(245,166,35,0.12); border-color: var(--accent); color: var(--accent); }
+  .save-schedule-btn {
+    width: 100%; padding: 10px; background: rgba(245,166,35,0.1);
+    border: 1px solid rgba(245,166,35,0.3); border-radius: 10px;
+    color: var(--accent); font-size: 13px; font-weight: 600;
+    font-family: var(--sans); cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .save-schedule-btn:hover { background: rgba(245,166,35,0.18); }
+  .save-schedule-btn svg { width: 14px; height: 14px; stroke: var(--accent); fill: none; stroke-width: 2; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 420px;
+    background: rgba(13,14,16,0.95); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: flex; padding: 10px 0 20px;
+  }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; padding: 6px 0; }
+  .nav-item svg { width: 22px; height: 22px; stroke: var(--text3); fill: none; stroke-width: 1.6; }
+  .nav-item.active svg { stroke: var(--accent); }
+  .nav-label { font-size: 10px; color: var(--text3); font-family: var(--mono); letter-spacing: 0.05em; }
+  .nav-item.active .nav-label { color: var(--accent); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--surface2); border: 1px solid var(--border2);
+    border-radius: 10px; padding: 10px 18px;
+    font-size: 12px; font-family: var(--mono); color: var(--text);
+    opacity: 0; transition: all 0.25s; pointer-events: none; white-space: nowrap; z-index: 300;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="back-btn" onclick="history.back()">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    </div>
+    <div class="page-title">AUTOMATIONS</div>
+  </div>
+  <div class="topbar-right">
+    <div class="icon-btn" title="Search automations">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </div>
+    <div class="new-btn" onclick="showToast('Open Home Assistant to create automations')">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New
+    </div>
+  </div>
+</div>
+
+<div class="scroll-area">
+
+  <!-- STATS ROW -->
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-box-val green" id="stat-active">8</div>
+      <div class="stat-box-label">ACTIVE</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-box-val muted" id="stat-inactive">3</div>
+      <div class="stat-box-label">PAUSED</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-box-val amber" id="stat-ran">5</div>
+      <div class="stat-box-label">RAN TODAY</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-box-val blue" id="stat-total">11</div>
+      <div class="stat-box-label">TOTAL</div>
+    </div>
+  </div>
+
+  <!-- CATEGORY TABS -->
+  <div class="cat-tabs">
+    <div class="cat-tab active" data-cat="all">All</div>
+    <div class="cat-tab" data-cat="schedule">Schedule</div>
+    <div class="cat-tab" data-cat="motion">Motion</div>
+    <div class="cat-tab" data-cat="security">Security</div>
+    <div class="cat-tab" data-cat="energy">Energy</div>
+    <div class="cat-tab" data-cat="presence">Presence</div>
+  </div>
+
+  <!-- ACTIVE AUTOMATIONS -->
+  <div class="section-header">
+    <div class="section-title">Active</div>
+    <div class="section-count" id="active-count">8 automations</div>
+  </div>
+  <div class="auto-list" id="auto-list">
+
+    <!-- 1. Morning Routine -->
+    <div class="auto-card active" data-entity="automation.morning_routine" data-cat="schedule">
+      <div class="auto-card-header" onclick="toggleExpand(this.parentElement)">
+        <div class="auto-icon-wrap schedule">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+        </div>
+        <div class="auto-main">
+          <div class="auto-name">Morning Routine</div>
+          <div class="auto-trigger-text">06:30 · Mon–Fri</div>
+        </div>
+        <div class="auto-toggle on" onclick="event.stopPropagation(); toggleAuto(this)"></div>
+      </div>
+      <div class="auto-body">
+        <div class="auto-detail-row">
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>06:30 AM</div>
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>Weekdays</div>
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.1 1 3"/></svg>Lights on</div>
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Music</div>
+        </div>
+        <div class="last-run">Last run: <span>Today at 06:30</span></div>
+        <div class="auto-actions-row">
+          <div class="auto-action-btn trigger" onclick="triggerAuto(this)">
+            <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Run now
+          </div>
+          <div class="auto-action-btn" onclick="editAuto(this)">
+            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit
+          </div>
+          <div class="auto-action-btn danger" onclick="deleteAuto(this)">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>Delete
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Security Night -->
+    <div class="auto-card active" data-entity="automation.security_night" data-cat="security">
+      <div class="auto-card-header" onclick="toggleExpand(this.parentElement)">
+        <div class="auto-icon-wrap security">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="auto-main">
+          <div class="auto-name">Security Night</div>
+          <div class="auto-trigger-text">22:00 · Every night</div>
+        </div>
+        <div class="auto-toggle on" onclick="event.stopPropagation(); toggleAuto(this)"></div>
+      </div>
+      <div class="auto-body">
+        <div class="auto-detail-row">
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>22:00</div>
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>Daily</div>
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><path d="M23 7 16 12l7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Cameras arm</div>
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5"/></svg>Lights off</div>
+        </div>
+        <div class="last-run">Last run: <span>Yesterday at 22:00</span></div>
+        <div class="auto-actions-row">
+          <div class="auto-action-btn trigger" onclick="triggerAuto(this)">
+            <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Run now
+          </div>
+          <div class="auto-action-btn" onclick="editAuto(this)">
+            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit
+          </div>
+          <div class="auto-action-btn danger" onclick="deleteAuto(this)">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>Delete
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Solar Export Boost -->
+    <div class="auto-card active" data-entity="automation.solar_export_boost" data-cat="energy">
+      <div class="auto-card-header" onclick="toggleExpand(this.parentElement)">
+        <div class="auto-icon-wrap energy">
+          <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <div class="auto-main">
+          <div class="auto-name">Solar Export Boost</div>
+          <div class="auto-trigger-text">When solar &gt; 3 kW surplus</div>
+        </div>
+        <div class="auto-toggle on" onclick="event.stopPropagation(); toggleAuto(this)"></div>
+      </div>
+      <div class="auto-body">
+        <div class="auto-detail-row">
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Solar &gt; 3 kW</div>
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4"/></svg>EV charge on</div>
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79"/></svg>Pool pump on</div>
+        </div>
+        <div class="last-run">Last run: <span>Today at 09:14</span></div>
+        <div class="auto-actions-row">
+          <div class="auto-action-btn trigger" onclick="triggerAuto(this)">
+            <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Run now
+          </div>
+          <div class="auto-action-btn" onclick="editAuto(this)">
+            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit
+          </div>
+          <div class="auto-action-btn danger" onclick="deleteAuto(this)">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>Delete
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Motion Lights -->
+    <div class="auto-card active" data-entity="automation.motion_lights" data-cat="motion">
+      <div class="auto-card-header" onclick="toggleExpand(this.parentElement)">
+        <div class="auto-icon-wrap motion">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/><path d="M22.2 2.2a14 14 0 0 1 0 19.8M1.8 2.2a14 14 0 0 0 0 19.8"/></svg>
+        </div>
+        <div class="auto-main">
+          <div class="auto-name">Motion Lights</div>
+          <div class="auto-trigger-text">Motion detected · Hallway</div>
+        </div>
+        <div class="auto-toggle on" onclick="event.stopPropagation(); toggleAuto(this)"></div>
+      </div>
+      <div class="auto-body">
+        <div class="auto-detail-row">
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/></svg>Motion on</div>
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Off after 5 min</div>
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3"/></svg>Night only</div>
+        </div>
+        <div class="last-run">Last run: <span>Today at 07:52</span></div>
+        <div class="auto-actions-row">
+          <div class="auto-action-btn trigger" onclick="triggerAuto(this)">
+            <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Run now
+          </div>
+          <div class="auto-action-btn" onclick="editAuto(this)">
+            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit
+          </div>
+          <div class="auto-action-btn danger" onclick="deleteAuto(this)">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>Delete
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Guest Arrival -->
+    <div class="auto-card active" data-entity="automation.guest_arrival" data-cat="presence">
+      <div class="auto-card-header" onclick="toggleExpand(this.parentElement)">
+        <div class="auto-icon-wrap presence">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div class="auto-main">
+          <div class="auto-name">Guest Arrival</div>
+          <div class="auto-trigger-text">Doorbell pressed</div>
+        </div>
+        <div class="auto-toggle on" onclick="event.stopPropagation(); toggleAuto(this)"></div>
+      </div>
+      <div class="auto-body">
+        <div class="auto-detail-row">
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>Doorbell</div>
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>Notify phone</div>
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5"/></svg>Porch light</div>
+        </div>
+        <div class="last-run">Last run: <span>Yesterday at 15:20</span></div>
+        <div class="auto-actions-row">
+          <div class="auto-action-btn trigger" onclick="triggerAuto(this)">
+            <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Run now
+          </div>
+          <div class="auto-action-btn" onclick="editAuto(this)">
+            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit
+          </div>
+          <div class="auto-action-btn danger" onclick="deleteAuto(this)">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>Delete
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSED SECTION -->
+    <div class="section-header" style="padding-top:8px;">
+      <div class="section-title">Paused</div>
+      <div class="section-count" id="paused-count">3 automations</div>
+    </div>
+
+    <!-- 6. Away Mode (paused) -->
+    <div class="auto-card" data-entity="automation.away_mode" data-cat="presence">
+      <div class="auto-card-header" onclick="toggleExpand(this.parentElement)">
+        <div class="auto-icon-wrap presence">
+          <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <div class="auto-main">
+          <div class="auto-name">Away Mode</div>
+          <div class="auto-trigger-text">No motion · 30 min</div>
+        </div>
+        <div class="auto-toggle" onclick="event.stopPropagation(); toggleAuto(this)"></div>
+      </div>
+      <div class="auto-body">
+        <div class="auto-detail-row">
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/></svg>No motion 30m</div>
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5"/></svg>All lights off</div>
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Alarm set</div>
+        </div>
+        <div class="last-run">Last run: <span>3 days ago</span></div>
+        <div class="auto-actions-row">
+          <div class="auto-action-btn trigger" onclick="triggerAuto(this)">
+            <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Run now
+          </div>
+          <div class="auto-action-btn" onclick="editAuto(this)">
+            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit
+          </div>
+          <div class="auto-action-btn danger" onclick="deleteAuto(this)">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>Delete
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. Evening Scene (paused) -->
+    <div class="auto-card" data-entity="automation.evening_scene" data-cat="schedule">
+      <div class="auto-card-header" onclick="toggleExpand(this.parentElement)">
+        <div class="auto-icon-wrap schedule">
+          <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </div>
+        <div class="auto-main">
+          <div class="auto-name">Evening Scene</div>
+          <div class="auto-trigger-text">Sunset · Daily</div>
+        </div>
+        <div class="auto-toggle" onclick="event.stopPropagation(); toggleAuto(this)"></div>
+      </div>
+      <div class="auto-body">
+        <div class="auto-detail-row">
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3"/></svg>At sunset</div>
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5"/></svg>Warm lights</div>
+          <div class="auto-detail-chip"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/></svg>Jazz playlist</div>
+        </div>
+        <div class="last-run">Last run: <span>5 days ago</span></div>
+        <div class="auto-actions-row">
+          <div class="auto-action-btn trigger" onclick="triggerAuto(this)">
+            <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>Run now
+          </div>
+          <div class="auto-action-btn" onclick="editAuto(this)">
+            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit
+          </div>
+          <div class="auto-action-btn danger" onclick="deleteAuto(this)">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>Delete
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- auto-list -->
+
+  <!-- QUICK SCHEDULE BUILDER -->
+  <div class="schedule-card">
+    <div class="schedule-card-title">Quick Schedule</div>
+    <div class="time-row">
+      <div class="time-label">On at</div>
+      <input class="time-input" type="time" id="sched-on"  value="06:30"/>
+      <div class="time-label" style="width:36px;text-align:center;color:var(--text3)">→</div>
+      <input class="time-input" type="time" id="sched-off" value="22:00"/>
+    </div>
+    <div class="day-grid">
+      <div class="day-btn sel" data-day="M">M</div>
+      <div class="day-btn sel" data-day="T">T</div>
+      <div class="day-btn sel" data-day="W">W</div>
+      <div class="day-btn sel" data-day="T">T</div>
+      <div class="day-btn sel" data-day="F">F</div>
+      <div class="day-btn" data-day="S">S</div>
+      <div class="day-btn" data-day="S">S</div>
+    </div>
+    <div class="save-schedule-btn" onclick="saveSchedule()">
+      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      Save Schedule
+    </div>
+  </div>
+
+</div><!-- scroll-area -->
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="nav-item">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span class="nav-label">Home</span>
+  </div>
+  <div class="nav-item">
+    <svg viewBox="0 0 24 24"><path d="M23 7 16 12l7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+    <span class="nav-label">Cameras</span>
+  </div>
+  <div class="nav-item">
+    <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    <span class="nav-label">Energy</span>
+  </div>
+  <div class="nav-item active">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+    <span class="nav-label">Automations</span>
+  </div>
+  <div class="nav-item">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+    <span class="nav-label">Settings</span>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════ SCRIPTS ══════════════════ -->
+<script>
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+let _toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// ─── EXPAND / COLLAPSE ───────────────────────────────────────────────────────
+function toggleExpand(card) {
+  const body = card.querySelector('.auto-body');
+  const isOpen = body.classList.contains('open');
+  // Close all others
+  document.querySelectorAll('.auto-body.open').forEach(b => b.classList.remove('open'));
+  if (!isOpen) body.classList.add('open');
+}
+
+// ─── TOGGLE ENABLE/DISABLE ───────────────────────────────────────────────────
+function toggleAuto(toggleEl) {
+  const isOn = toggleEl.classList.contains('on');
+  toggleEl.classList.toggle('on', !isOn);
+  const card = toggleEl.closest('.auto-card');
+  card.classList.toggle('active', !isOn);
+  const name = card.querySelector('.auto-name').textContent;
+
+  if (typeof NEXUS_HA !== 'undefined') {
+    const entityId = card.dataset.entity;
+    NEXUS_HA.setAutomation(entityId, !isOn)
+      .then(() => showToast(`${name} ${!isOn ? 'enabled' : 'disabled'}`))
+      .catch(() => showToast('Failed to update automation'));
+  } else {
+    showToast(`${name} ${!isOn ? 'enabled' : 'disabled'}`);
+  }
+  updateStats();
+}
+
+// ─── TRIGGER NOW ─────────────────────────────────────────────────────────────
+function triggerAuto(btn) {
+  const card = btn.closest('.auto-card');
+  const name = card.querySelector('.auto-name').textContent;
+
+  // Flash running state
+  card.classList.add('running');
+  const runningPill = document.createElement('span');
+  runningPill.className = 'running-pill';
+  runningPill.innerHTML = '<span class="running-dot"></span>RUNNING';
+  card.querySelector('.auto-name').appendChild(runningPill);
+  setTimeout(() => {
+    card.classList.remove('running');
+    runningPill.remove();
+  }, 3000);
+
+  if (typeof NEXUS_HA !== 'undefined') {
+    NEXUS_HA.triggerAutomation(card.dataset.entity)
+      .then(() => showToast(`▶ ${name} triggered`))
+      .catch(() => showToast('Failed to trigger automation'));
+  } else {
+    showToast(`▶ ${name} triggered`);
+  }
+}
+
+// ─── EDIT ─────────────────────────────────────────────────────────────────────
+function editAuto(btn) {
+  const card = btn.closest('.auto-card');
+  const entity = card.dataset.entity;
+  showToast('Open HA to edit · ' + entity);
+  // In the full React Native app, this would open HA webview to the automation editor
+}
+
+// ─── DELETE ──────────────────────────────────────────────────────────────────
+function deleteAuto(btn) {
+  const card = btn.closest('.auto-card');
+  const name = card.querySelector('.auto-name').textContent;
+  if (!confirm(`Remove "${name}" from dashboard?\n(The automation stays in Home Assistant)`)) return;
+  card.style.transition = 'opacity 0.3s, transform 0.3s';
+  card.style.opacity = '0';
+  card.style.transform = 'translateX(24px)';
+  setTimeout(() => { card.remove(); updateStats(); }, 300);
+  showToast(`${name} removed from view`);
+}
+
+// ─── CATEGORY FILTER ─────────────────────────────────────────────────────────
+document.querySelectorAll('.cat-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const cat = tab.dataset.cat;
+    document.querySelectorAll('.auto-card').forEach(card => {
+      card.style.display = (cat === 'all' || card.dataset.cat === cat) ? '' : 'none';
+    });
+  });
+});
+
+// ─── STATS UPDATE ────────────────────────────────────────────────────────────
+function updateStats() {
+  const cards = document.querySelectorAll('.auto-card');
+  let active = 0, inactive = 0;
+  cards.forEach(c => {
+    if (c.querySelector('.auto-toggle.on')) active++;
+    else inactive++;
+  });
+  document.getElementById('stat-active').textContent   = active;
+  document.getElementById('stat-inactive').textContent = inactive;
+  document.getElementById('stat-total').textContent    = cards.length;
+  document.getElementById('active-count').textContent  = active + ' automations';
+  document.getElementById('paused-count').textContent  = inactive + ' automations';
+}
+
+// ─── DAY SELECTOR (quick schedule) ───────────────────────────────────────────
+document.querySelectorAll('.day-btn').forEach(btn => {
+  btn.addEventListener('click', () => btn.classList.toggle('sel'));
+});
+
+function saveSchedule() {
+  const on  = document.getElementById('sched-on').value;
+  const off = document.getElementById('sched-off').value;
+  const days = [...document.querySelectorAll('.day-btn.sel')].map(b => b.dataset.day).join('');
+  showToast(`Schedule saved · ${on}–${off} · ${days || 'no days'}`);
+}
+
+// ─── HA LIVE BINDING ─────────────────────────────────────────────────────────
+function bindHA() {
+  if (typeof NEXUS_HA === 'undefined') return;
+  document.querySelectorAll('.auto-card').forEach(card => {
+    const entityId = card.dataset.entity;
+    if (!entityId) return;
+    NEXUS_HA.onStateChange(entityId, (state) => {
+      const isOn = state.state === 'on';
+      const toggle = card.querySelector('.auto-toggle');
+      if (toggle) { toggle.classList.toggle('on', isOn); }
+      card.classList.toggle('active', isOn);
+      const lastRun = state.attributes?.last_triggered;
+      if (lastRun) {
+        const el = card.querySelector('.last-run span');
+        if (el) el.textContent = new Date(lastRun).toLocaleString('en-AU', { dateStyle:'short', timeStyle:'short' });
+      }
+    });
+  });
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  updateStats();
+  bindHA();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NEXUS · Energy</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:      #0d0e10;
+    --surface: #161719;
+    --surface2:#1e2024;
+    --border:  rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.14);
+    --accent:  #f5a623;
+    --accent2: #ff6b35;
+    --text:    #f0ede8;
+    --text2:   #8a8882;
+    --text3:   #4a4845;
+    --green:   #4caf7d;
+    --blue:    #4a9eff;
+    --red:     #ff4f4f;
+    --purple:  #9b72cf;
+    --mono:    'Space Mono', monospace;
+    --sans:    'DM Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    max-width: 420px;
+    margin: 0 auto;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 20px 14px;
+    position: sticky; top: 0; background: var(--bg); z-index: 100;
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; }
+  .back-btn {
+    width: 32px; height: 32px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .back-btn svg { width: 14px; height: 14px; stroke: var(--text2); fill: none; stroke-width: 2; }
+  .page-title { font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: 0.12em; }
+  .live-badge {
+    display: flex; align-items: center; gap: 5px;
+    background: rgba(76,175,125,0.1); border: 1px solid rgba(76,175,125,0.25);
+    border-radius: 20px; padding: 4px 10px;
+    font-family: var(--mono); font-size: 10px; color: var(--green); letter-spacing: 0.08em;
+  }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--green);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .scroll-area { padding-bottom: 90px; }
+
+  /* DATE SELECTOR */
+  .date-strip {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px;
+  }
+  .date-nav {
+    width: 28px; height: 28px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 7px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .date-nav svg { width: 12px; height: 12px; stroke: var(--text2); fill: none; stroke-width: 2; }
+  .date-label { font-family: var(--mono); font-size: 12px; color: var(--text2); letter-spacing: 0.06em; }
+  .period-tabs {
+    display: flex; gap: 4px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 3px;
+  }
+  .period-tab {
+    padding: 4px 10px; border-radius: 5px; font-size: 11px; font-weight: 600;
+    cursor: pointer; color: var(--text3); transition: all 0.15s; font-family: var(--mono);
+    letter-spacing: 0.05em;
+  }
+  .period-tab.active { background: var(--surface2); color: var(--accent); }
+
+  /* HERO STATS ROW */
+  .hero-stats {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px; padding: 0 20px 16px;
+  }
+  .hero-stat {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 12px; position: relative; overflow: hidden;
+  }
+  .hero-stat::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  }
+  .hero-stat.solar::before { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .hero-stat.usage::before { background: linear-gradient(90deg, var(--blue), var(--purple)); }
+  .hero-stat.export::before { background: linear-gradient(90deg, var(--green), #2ed573); }
+  .hero-stat-label {
+    font-family: var(--mono); font-size: 9px; color: var(--text3);
+    letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 6px;
+  }
+  .hero-stat-val {
+    font-family: var(--mono); font-size: 20px; font-weight: 700; line-height: 1;
+  }
+  .hero-stat.solar  .hero-stat-val { color: var(--accent); }
+  .hero-stat.usage  .hero-stat-val { color: var(--blue); }
+  .hero-stat.export .hero-stat-val { color: var(--green); }
+  .hero-stat-unit {
+    font-size: 10px; color: var(--text3); margin-top: 3px; font-family: var(--mono);
+  }
+  .hero-stat-delta {
+    margin-top: 6px; font-size: 10px; font-family: var(--mono);
+  }
+  .hero-stat-delta.up   { color: var(--green); }
+  .hero-stat-delta.down { color: var(--red); }
+
+  /* POWER FLOW DIAGRAM */
+  .flow-card {
+    margin: 0 20px 16px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px; position: relative; overflow: hidden;
+  }
+  .flow-title {
+    font-family: var(--mono); font-size: 10px; color: var(--text3);
+    letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 20px;
+  }
+  .flow-diagram {
+    position: relative; height: 180px;
+  }
+  /* Nodes */
+  .flow-node {
+    position: absolute; width: 68px; height: 68px;
+    border-radius: 50%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 4px;
+  }
+  .flow-node svg { width: 20px; height: 20px; fill: none; stroke-width: 1.6; }
+  .flow-node-label { font-size: 9px; font-family: var(--mono); letter-spacing: 0.06em; }
+  .flow-node-val   { font-size: 11px; font-family: var(--mono); font-weight: 700; }
+
+  .flow-node.solar {
+    top: 0; left: 50%; transform: translateX(-50%);
+    background: rgba(245,166,35,0.1); border: 1.5px solid rgba(245,166,35,0.35);
+  }
+  .flow-node.solar svg { stroke: var(--accent); }
+  .flow-node.solar .flow-node-label { color: var(--text3); }
+  .flow-node.solar .flow-node-val   { color: var(--accent); }
+
+  .flow-node.home {
+    bottom: 0; left: 50%; transform: translateX(-50%);
+    background: rgba(240,237,232,0.05); border: 1.5px solid rgba(255,255,255,0.12);
+  }
+  .flow-node.home svg { stroke: var(--text2); }
+  .flow-node.home .flow-node-label { color: var(--text3); }
+  .flow-node.home .flow-node-val   { color: var(--text); }
+
+  .flow-node.grid {
+    top: 50%; left: 0; transform: translateY(-50%);
+    background: rgba(74,158,255,0.08); border: 1.5px solid rgba(74,158,255,0.3);
+  }
+  .flow-node.grid svg { stroke: var(--blue); }
+  .flow-node.grid .flow-node-label { color: var(--text3); }
+  .flow-node.grid .flow-node-val   { color: var(--blue); }
+
+  .flow-node.battery {
+    top: 50%; right: 0; transform: translateY(-50%);
+    background: rgba(76,175,125,0.08); border: 1.5px solid rgba(76,175,125,0.3);
+  }
+  .flow-node.battery svg { stroke: var(--green); }
+  .flow-node.battery .flow-node-label { color: var(--text3); }
+  .flow-node.battery .flow-node-val   { color: var(--green); }
+
+  /* SVG canvas for animated flow lines */
+  .flow-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  }
+
+  /* CHART CARD */
+  .chart-card {
+    margin: 0 20px 16px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 16px;
+  }
+  .chart-header {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;
+  }
+  .chart-title { font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 0.12em; text-transform: uppercase; }
+  .chart-legend { display: flex; gap: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--text3); font-family: var(--mono); }
+  .legend-dot { width: 7px; height: 7px; border-radius: 50%; }
+  canvas.chart { width: 100%; height: 140px; display: block; }
+
+  /* SELF-SUFFICIENCY RING */
+  .sufficiency-card {
+    margin: 0 20px 16px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 16px; display: flex; align-items: center; gap: 20px;
+  }
+  .ring-wrap { position: relative; width: 90px; height: 90px; flex-shrink: 0; }
+  .ring-wrap canvas { width: 90px; height: 90px; }
+  .ring-center {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .ring-pct { font-family: var(--mono); font-size: 18px; font-weight: 700; color: var(--accent); }
+  .ring-lbl { font-size: 9px; color: var(--text3); font-family: var(--mono); letter-spacing: 0.06em; }
+  .sufficiency-info {}
+  .sufficiency-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .sufficiency-sub   { font-size: 12px; color: var(--text2); line-height: 1.5; }
+  .sufficiency-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .pill {
+    padding: 3px 10px; border-radius: 20px; font-size: 10px; font-family: var(--mono);
+    letter-spacing: 0.05em; font-weight: 700;
+  }
+  .pill.solar { background: rgba(245,166,35,0.12); color: var(--accent); }
+  .pill.grid  { background: rgba(74,158,255,0.12);  color: var(--blue); }
+  .pill.bat   { background: rgba(76,175,125,0.12);  color: var(--green); }
+
+  /* TOP CONSUMERS */
+  .consumers-card {
+    margin: 0 20px 16px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 16px;
+  }
+  .consumer-row {
+    display: flex; align-items: center; gap: 12px; padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .consumer-row:last-child { border-bottom: none; }
+  .consumer-rank {
+    font-family: var(--mono); font-size: 10px; color: var(--text3); width: 16px; text-align: center;
+  }
+  .consumer-icon {
+    width: 30px; height: 30px; border-radius: 8px; background: var(--surface2);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .consumer-icon svg { width: 14px; height: 14px; stroke: var(--text2); fill: none; stroke-width: 1.8; }
+  .consumer-info { flex: 1; }
+  .consumer-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .consumer-loc  { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+  .consumer-bar-wrap { flex: 1; }
+  .consumer-bar-track { height: 4px; background: var(--surface2); border-radius: 2px; margin-bottom: 3px; }
+  .consumer-bar-fill  { height: 100%; border-radius: 2px; }
+  .consumer-kw { font-family: var(--mono); font-size: 11px; color: var(--text2); text-align: right; min-width: 44px; }
+
+  /* TARIFF CARD */
+  .tariff-card {
+    margin: 0 20px 16px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 16px;
+  }
+  .tariff-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+  }
+  .tariff-row:last-child { border-bottom: none; }
+  .tariff-label { font-size: 13px; color: var(--text2); }
+  .tariff-val   { font-family: var(--mono); font-size: 13px; font-weight: 700; }
+  .tariff-val.green { color: var(--green); }
+  .tariff-val.amber { color: var(--accent); }
+  .tariff-val.red   { color: var(--red); }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 420px;
+    background: rgba(13,14,16,0.95); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: flex; padding: 10px 0 20px;
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer; padding: 6px 0;
+  }
+  .nav-item svg { width: 22px; height: 22px; stroke: var(--text3); fill: none; stroke-width: 1.6; }
+  .nav-item.active svg { stroke: var(--accent); }
+  .nav-label { font-size: 10px; color: var(--text3); font-family: var(--mono); letter-spacing: 0.05em; }
+  .nav-item.active .nav-label { color: var(--accent); }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px 10px;
+  }
+  .section-title { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text3); }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="back-btn" onclick="history.back()">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    </div>
+    <div class="page-title">ENERGY</div>
+  </div>
+  <div class="live-badge">
+    <div class="live-dot"></div>
+    LIVE
+  </div>
+</div>
+
+<div class="scroll-area">
+
+  <!-- PERIOD SELECTOR -->
+  <div class="date-strip">
+    <div class="date-nav"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div>
+    <div class="date-label" id="date-label">Monday, 02 Jun 2026</div>
+    <div class="date-nav"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
+  </div>
+  <div style="display:flex;justify-content:center;margin-bottom:16px;">
+    <div class="period-tabs">
+      <div class="period-tab active" data-period="day">DAY</div>
+      <div class="period-tab" data-period="week">WEEK</div>
+      <div class="period-tab" data-period="month">MONTH</div>
+    </div>
+  </div>
+
+  <!-- HERO STATS -->
+  <div class="hero-stats">
+    <div class="hero-stat solar">
+      <div class="hero-stat-label">Generated</div>
+      <div class="hero-stat-val" id="stat-solar">--</div>
+      <div class="hero-stat-unit">kWh today</div>
+      <div class="hero-stat-delta up" id="stat-solar-delta">↑ --</div>
+    </div>
+    <div class="hero-stat usage">
+      <div class="hero-stat-label">Consumed</div>
+      <div class="hero-stat-val" id="stat-usage">--</div>
+      <div class="hero-stat-unit">kWh today</div>
+      <div class="hero-stat-delta" id="stat-usage-delta">↓ --</div>
+    </div>
+    <div class="hero-stat export">
+      <div class="hero-stat-label">Exported</div>
+      <div class="hero-stat-val" id="stat-export">--</div>
+      <div class="hero-stat-unit">kWh today</div>
+      <div class="hero-stat-delta up" id="stat-export-delta">↑ --</div>
+    </div>
+  </div>
+
+  <!-- LIVE POWER NOW -->
+  <div class="section-header">
+    <div class="section-title">Power Flow · Now</div>
+  </div>
+  <div class="flow-card">
+    <div class="flow-diagram" id="flow-diagram">
+      <!-- SVG flow lines (drawn by JS) -->
+      <svg class="flow-svg" id="flow-svg" viewBox="0 0 340 180" preserveAspectRatio="none"></svg>
+
+      <!-- Solar node -->
+      <div class="flow-node solar">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+        <div class="flow-node-label">SOLAR</div>
+        <div class="flow-node-val" id="flow-solar">--</div>
+      </div>
+
+      <!-- Grid node -->
+      <div class="flow-node grid">
+        <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        <div class="flow-node-label">GRID</div>
+        <div class="flow-node-val" id="flow-grid">--</div>
+      </div>
+
+      <!-- Home node -->
+      <div class="flow-node home">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <div class="flow-node-label">HOME</div>
+        <div class="flow-node-val" id="flow-home">--</div>
+      </div>
+
+      <!-- Battery node -->
+      <div class="flow-node battery">
+        <svg viewBox="0 0 24 24"><rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2"/><rect x="4" y="9" width="8" height="6" rx="1" style="fill:rgba(76,175,125,0.3)"/></svg>
+        <div class="flow-node-label">BATTERY</div>
+        <div class="flow-node-val" id="flow-bat">--%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODAY'S POWER CHART -->
+  <div class="chart-card">
+    <div class="chart-header">
+      <div class="chart-title">Power · Today (kW)</div>
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>Solar</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>Usage</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Export</div>
+      </div>
+    </div>
+    <canvas class="chart" id="power-chart"></canvas>
+  </div>
+
+  <!-- SELF-SUFFICIENCY RING -->
+  <div class="sufficiency-card">
+    <div class="ring-wrap">
+      <canvas id="ring-canvas" width="90" height="90"></canvas>
+      <div class="ring-center">
+        <div class="ring-pct" id="ring-pct">68%</div>
+        <div class="ring-lbl">SELF</div>
+      </div>
+    </div>
+    <div class="sufficiency-info">
+      <div class="sufficiency-title">Self-Sufficiency</div>
+      <div class="sufficiency-sub">68% of your energy came from solar today. Grid dependency is low.</div>
+      <div class="sufficiency-pills">
+        <div class="pill solar">Solar 68%</div>
+        <div class="pill grid">Grid 32%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP CONSUMERS -->
+  <div class="section-header">
+    <div class="section-title">Top Consumers · Today</div>
+  </div>
+  <div class="consumers-card">
+    <div class="consumer-row">
+      <div class="consumer-rank">1</div>
+      <div class="consumer-icon">
+        <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      </div>
+      <div class="consumer-info">
+        <div class="consumer-name">Air Con</div>
+        <div class="consumer-loc">Living Room</div>
+      </div>
+      <div class="consumer-bar-wrap">
+        <div class="consumer-bar-track">
+          <div class="consumer-bar-fill" style="width:85%;background:var(--accent2)"></div>
+        </div>
+      </div>
+      <div class="consumer-kw">3.2 kW</div>
+    </div>
+    <div class="consumer-row">
+      <div class="consumer-rank">2</div>
+      <div class="consumer-icon">
+        <svg viewBox="0 0 24 24"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m8 17 4 4 4-4"/></svg>
+      </div>
+      <div class="consumer-info">
+        <div class="consumer-name">Pool Pump</div>
+        <div class="consumer-loc">Outdoor</div>
+      </div>
+      <div class="consumer-bar-wrap">
+        <div class="consumer-bar-track">
+          <div class="consumer-bar-fill" style="width:58%;background:var(--blue)"></div>
+        </div>
+      </div>
+      <div class="consumer-kw">2.2 kW</div>
+    </div>
+    <div class="consumer-row">
+      <div class="consumer-rank">3</div>
+      <div class="consumer-icon">
+        <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      </div>
+      <div class="consumer-info">
+        <div class="consumer-name">EV Charger</div>
+        <div class="consumer-loc">Garage</div>
+      </div>
+      <div class="consumer-bar-wrap">
+        <div class="consumer-bar-track">
+          <div class="consumer-bar-fill" style="width:40%;background:var(--green)"></div>
+        </div>
+      </div>
+      <div class="consumer-kw">1.5 kW</div>
+    </div>
+    <div class="consumer-row">
+      <div class="consumer-rank">4</div>
+      <div class="consumer-icon">
+        <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>
+      </div>
+      <div class="consumer-info">
+        <div class="consumer-name">TV & Media</div>
+        <div class="consumer-loc">Living Room</div>
+      </div>
+      <div class="consumer-bar-wrap">
+        <div class="consumer-bar-track">
+          <div class="consumer-bar-fill" style="width:22%;background:var(--purple)"></div>
+        </div>
+      </div>
+      <div class="consumer-kw">0.8 kW</div>
+    </div>
+    <div class="consumer-row">
+      <div class="consumer-rank">5</div>
+      <div class="consumer-icon">
+        <svg viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.1 1 3"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+      </div>
+      <div class="consumer-info">
+        <div class="consumer-name">Lights</div>
+        <div class="consumer-loc">All Rooms</div>
+      </div>
+      <div class="consumer-bar-wrap">
+        <div class="consumer-bar-track">
+          <div class="consumer-bar-fill" style="width:12%;background:var(--text3)"></div>
+        </div>
+      </div>
+      <div class="consumer-kw">0.4 kW</div>
+    </div>
+  </div>
+
+  <!-- FINANCIAL SUMMARY -->
+  <div class="section-header">
+    <div class="section-title">Savings · Today</div>
+  </div>
+  <div class="tariff-card">
+    <div class="tariff-row">
+      <div class="tariff-label">Solar value generated</div>
+      <div class="tariff-val green" id="fin-generated">$--</div>
+    </div>
+    <div class="tariff-row">
+      <div class="tariff-label">Grid export earnings</div>
+      <div class="tariff-val green" id="fin-export">$--</div>
+    </div>
+    <div class="tariff-row">
+      <div class="tariff-label">Grid import cost</div>
+      <div class="tariff-val red" id="fin-import">-$--</div>
+    </div>
+    <div class="tariff-row">
+      <div class="tariff-label" style="font-weight:600;color:var(--text)">Net savings today</div>
+      <div class="tariff-val green" style="font-size:16px;" id="fin-net">$--</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="nav-item">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span class="nav-label">Home</span>
+  </div>
+  <div class="nav-item">
+    <svg viewBox="0 0 24 24"><path d="M23 7 16 12l7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+    <span class="nav-label">Cameras</span>
+  </div>
+  <div class="nav-item active">
+    <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    <span class="nav-label">Energy</span>
+  </div>
+  <div class="nav-item">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+    <span class="nav-label">Automations</span>
+  </div>
+  <div class="nav-item">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+    <span class="nav-label">Settings</span>
+  </div>
+</div>
+
+<!-- ═══════════════════ SCRIPTS ═══════════════════ -->
+<script>
+// ─── DATE DISPLAY ────────────────────────────────────────────────────────────
+document.getElementById('date-label').textContent =
+  new Date().toLocaleDateString('en-AU', { weekday:'long', day:'2-digit', month:'short', year:'numeric' });
+
+// ─── PERIOD TABS ─────────────────────────────────────────────────────────────
+document.querySelectorAll('.period-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.period-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    renderChart(tab.dataset.period);
+  });
+});
+
+// ─── POWER CHART ─────────────────────────────────────────────────────────────
+function generateDayData() {
+  // Simulate a realistic sunny Brisbane day (24 hours, 30-min intervals)
+  const solar = [], usage = [], exportW = [];
+  for (let h = 0; h < 48; h++) {
+    const hour = h / 2;
+    // Solar bell curve 6am–6pm
+    const sol = hour >= 6 && hour <= 18
+      ? Math.max(0, Math.sin(((hour - 6) / 12) * Math.PI) * 5.2 + (Math.random() - 0.5) * 0.4)
+      : 0;
+    // Usage: morning spike, lunch dip, evening peak
+    const base = 1.2;
+    let use = base + (Math.random() - 0.5) * 0.3;
+    if (hour >= 6.5 && hour <= 9)  use += 1.8;  // morning
+    if (hour >= 17 && hour <= 21)  use += 2.2;  // evening
+    if (hour >= 11 && hour <= 14)  use += 0.8;  // lunch
+    use = Math.max(0.3, use);
+    const exp = Math.max(0, sol - use);
+    solar.push(+sol.toFixed(2));
+    usage.push(+use.toFixed(2));
+    exportW.push(+exp.toFixed(2));
+  }
+  return { solar, usage, exportW, labels: Array.from({length:48}, (_,i) => i%4===0 ? `${Math.floor(i/2)}:00`:'') };
+}
+
+function generateWeekData() {
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  return {
+    solar:  [22, 18, 24, 20, 15, 26, 23],
+    usage:  [14, 13, 16, 15, 12, 18, 17],
+    exportW:[10,  7, 12,  8,  5, 14, 10],
+    labels: days
+  };
+}
+
+function generateMonthData() {
+  return {
+    solar:  Array.from({length:30}, () => +(Math.random()*10+15).toFixed(1)),
+    usage:  Array.from({length:30}, () => +(Math.random()*6+10).toFixed(1)),
+    exportW:Array.from({length:30}, () => +(Math.random()*6+4).toFixed(1)),
+    labels: Array.from({length:30}, (_,i) => (i+1)%5===1 ? `${i+1}` : '')
+  };
+}
+
+function renderChart(period = 'day') {
+  const canvas = document.getElementById('power-chart');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.offsetWidth, H = canvas.offsetHeight;
+  canvas.width  = W * dpr;
+  canvas.height = H * dpr;
+  ctx.scale(dpr, dpr);
+
+  const data = period === 'day' ? generateDayData()
+             : period === 'week' ? generateWeekData()
+             : generateMonthData();
+
+  const { solar, usage, exportW, labels } = data;
+  const n = solar.length;
+  const maxVal = Math.max(...solar, ...usage) * 1.15;
+  const pad = { top: 10, right: 10, bottom: 28, left: 30 };
+  const cW = W - pad.left - pad.right;
+  const cH = H - pad.top - pad.bottom;
+
+  ctx.clearRect(0, 0, W, H);
+
+  const toX = i => pad.left + (i / (n - 1)) * cW;
+  const toY = v => pad.top + cH - (v / maxVal) * cH;
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  ctx.lineWidth = 1;
+  for (let g = 0; g <= 4; g++) {
+    const y = pad.top + (g / 4) * cH;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + cW, y); ctx.stroke();
+    const val = ((1 - g/4) * maxVal).toFixed(1);
+    ctx.fillStyle = 'rgba(74,72,69,0.8)';
+    ctx.font = `${8 * dpr / dpr}px 'Space Mono'`;
+    ctx.textAlign = 'right';
+    ctx.fillText(val, pad.left - 4, y + 3);
+  }
+
+  // Draw filled area helper
+  function drawArea(values, color, alpha) {
+    ctx.beginPath();
+    ctx.moveTo(toX(0), toY(0));
+    values.forEach((v, i) => {
+      if (i === 0) ctx.lineTo(toX(0), toY(v));
+      else ctx.lineTo(toX(i), toY(v));
+    });
+    ctx.lineTo(toX(n-1), toY(0));
+    ctx.closePath();
+    ctx.fillStyle = color.replace(')', `, ${alpha})`).replace('rgb', 'rgba');
+    ctx.fill();
+  }
+
+  // Draw line helper
+  function drawLine(values, color, width = 1.5) {
+    ctx.beginPath();
+    values.forEach((v, i) => {
+      if (i === 0) ctx.moveTo(toX(0), toY(v));
+      else ctx.lineTo(toX(i), toY(v));
+    });
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineJoin = 'round';
+    ctx.lineCap  = 'round';
+    ctx.stroke();
+  }
+
+  // Areas first (bottom up: export, usage, solar)
+  drawArea(solar,  'rgb(245,166,35)', 0.12);
+  drawArea(usage,  'rgb(74,158,255)', 0.10);
+  drawArea(exportW,'rgb(76,175,125)', 0.08);
+
+  // Lines on top
+  drawLine(exportW,'rgba(76,175,125,0.7)',  1.2);
+  drawLine(usage,  'rgba(74,158,255,0.9)',  1.5);
+  drawLine(solar,  'rgba(245,166,35,1)',    2);
+
+  // X labels
+  ctx.fillStyle = 'rgba(74,72,69,0.9)';
+  ctx.font = `${8}px 'Space Mono'`;
+  ctx.textAlign = 'center';
+  labels.forEach((lbl, i) => {
+    if (lbl) ctx.fillText(lbl, toX(i), H - 6);
+  });
+}
+
+// ─── SELF-SUFFICIENCY RING ───────────────────────────────────────────────────
+function renderRing(pct) {
+  const canvas = document.getElementById('ring-canvas');
+  const ctx    = canvas.getContext('2d');
+  const dpr    = window.devicePixelRatio || 1;
+  canvas.width  = 90 * dpr;
+  canvas.height = 90 * dpr;
+  ctx.scale(dpr, dpr);
+  const cx = 45, cy = 45, r = 36, lw = 8;
+  const start = -Math.PI / 2;
+  const end   = start + (pct / 100) * 2 * Math.PI;
+
+  // Track
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+  ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = lw; ctx.stroke();
+
+  // Fill with gradient
+  const grad = ctx.createLinearGradient(cx - r, cy, cx + r, cy);
+  grad.addColorStop(0, '#f5a623'); grad.addColorStop(1, '#ff6b35');
+  ctx.beginPath(); ctx.arc(cx, cy, r, start, end);
+  ctx.strokeStyle = grad; ctx.lineWidth = lw;
+  ctx.lineCap = 'round'; ctx.stroke();
+
+  document.getElementById('ring-pct').textContent = pct + '%';
+}
+
+// ─── FLOW DIAGRAM LINES ──────────────────────────────────────────────────────
+function renderFlowLines(solarKw, gridKw, homeKw, exporting) {
+  const svg = document.getElementById('flow-svg');
+  // Node centres in viewBox coords (340 × 180):
+  // Solar: top-centre  → (170, 34)
+  // Grid:  mid-left    → (34,  90)
+  // Home:  bottom-ctr  → (170, 146)
+  // Bat:   mid-right   → (306, 90)
+  const nodes = { solar:[170,34], grid:[34,90], home:[170,146], bat:[306,90] };
+
+  const flowColor = (active, color) => active ? color : 'rgba(255,255,255,0.05)';
+
+  function dashedPath(x1,y1,x2,y2, color, animated) {
+    const id = `path-${Math.random().toString(36).slice(2)}`;
+    return `
+      <defs><marker id="arr-${id}" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+        <circle cx="3" cy="3" r="1.5" fill="${color}" opacity="0.7"/>
+      </marker></defs>
+      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+        stroke="${color}" stroke-width="1.5" stroke-dasharray="5 4"
+        opacity="${animated ? 0.8 : 0.2}">
+        ${animated ? `<animate attributeName="stroke-dashoffset" from="9" to="0" dur="1s" repeatCount="indefinite"/>` : ''}
+      </line>`;
+  }
+
+  // Solar → Home
+  const sh = solarKw > 0;
+  // Solar → Grid (export) or Grid → Home (import)
+  const exp = exporting === true && solarKw > 0;
+  const imp = exporting === false;
+
+  svg.innerHTML = `
+    ${dashedPath(170,68, 170,112, flowColor(sh,'#f5a623'), sh)}
+    ${dashedPath(68, 90, 136,90,  flowColor(exp||imp,'#4a9eff'), exp||imp)}
+    ${dashedPath(170,68, 68,90,   flowColor(exp,'#4caf7d'), exp)}
+    ${dashedPath(204,90, 272,90,  flowColor(false,'#4caf7d'), false)}
+  `;
+}
+
+// ─── DEMO DATA (replaces HA live data when not connected) ────────────────────
+function applyDemoData() {
+  const solarKw  = 4.2, usageKw = 2.8, gridKw = 1.4, exporting = true, batSoc = 72;
+
+  document.getElementById('flow-solar').textContent = solarKw + ' kW';
+  document.getElementById('flow-grid').textContent  = (exporting ? '+' : '-') + gridKw + ' kW';
+  document.getElementById('flow-home').textContent  = usageKw + ' kW';
+  document.getElementById('flow-bat').textContent   = batSoc + '%';
+  renderFlowLines(solarKw, gridKw, usageKw, exporting);
+
+  // Hero stats (simulate daily totals)
+  document.getElementById('stat-solar').textContent  = '18.4';
+  document.getElementById('stat-usage').textContent  = '12.1';
+  document.getElementById('stat-export').textContent = '8.6';
+  document.getElementById('stat-solar-delta').textContent  = '↑ 12% vs yesterday';
+  document.getElementById('stat-usage-delta').textContent  = '↓ 4% vs yesterday';
+  document.getElementById('stat-export-delta').textContent = '↑ 22% vs yesterday';
+  document.getElementById('stat-usage-delta').className = 'hero-stat-delta down';
+
+  // Financial (using sample Ausgrid rates: feed-in 6c, import 28c)
+  const feedIn = 0.06, importRate = 0.28, retailRate = 0.28;
+  const genVal   = (18.4 * retailRate).toFixed(2);
+  const expEarn  = (8.6  * feedIn).toFixed(2);
+  const impCost  = (3.5  * importRate).toFixed(2);
+  const net      = (parseFloat(genVal) - parseFloat(impCost)).toFixed(2);
+  document.getElementById('fin-generated').textContent = '$' + genVal;
+  document.getElementById('fin-export').textContent    = '$' + expEarn;
+  document.getElementById('fin-import').textContent    = '-$' + impCost;
+  document.getElementById('fin-net').textContent       = '$' + net;
+}
+
+// ─── NEXUS_HA INTEGRATION (live data if available) ───────────────────────────
+function bindLiveData() {
+  if (typeof NEXUS_HA === 'undefined') { applyDemoData(); return; }
+
+  function update() {
+    const d = NEXUS_HA.getSolarData();
+    if (!d.solarKw) return;
+    document.getElementById('flow-solar').textContent = d.solarKw + ' kW';
+    document.getElementById('flow-home').textContent  = d.usageKw + ' kW';
+    const sign = d.exporting === true ? '+' : d.exporting === false ? '-' : '';
+    document.getElementById('flow-grid').textContent  = sign + d.gridKw + ' kW';
+    if (d.batterySoc !== null)
+      document.getElementById('flow-bat').textContent = d.batterySoc + '%';
+    renderFlowLines(parseFloat(d.solarKw), parseFloat(d.gridKw), parseFloat(d.usageKw), d.exporting);
+
+    // Hero daily totals
+    if (d.dailyKwh) {
+      document.getElementById('stat-solar').textContent = d.dailyKwh;
+    }
+  }
+
+  [NEXUS_HA.FRONIUS.solar, NEXUS_HA.FRONIUS.grid, NEXUS_HA.FRONIUS.load,
+   NEXUS_HA.FRONIUS.bat, NEXUS_HA.FRONIUS.yield].forEach(id => {
+    NEXUS_HA.onStateChange(id, update);
+  });
+  update();
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  renderChart('day');
+  renderRing(68);
+  bindLiveData();
+  if (typeof NEXUS_HA === 'undefined') applyDemoData();
+});
+
+window.addEventListener('resize', () => renderChart(
+  document.querySelector('.period-tab.active')?.dataset.period || 'day'
+));
+
+// Refresh flow lines every 30s (camera-style polling fallback)
+setInterval(() => {
+  if (typeof NEXUS_HA !== 'undefined' && NEXUS_HA.connected) return;
+  renderFlowLines(4.2, 1.4, 2.8, true); // keep demo animated
+}, 30000);
+</script>
+
+</body>
+</html>

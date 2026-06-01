@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NEXUS Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0d0e10;
+    --surface: #161719;
+    --surface2: #1e2024;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.14);
+    --accent: #f5a623;
+    --accent2: #ff6b35;
+    --text: #f0ede8;
+    --text2: #8a8882;
+    --text3: #4a4845;
+    --green: #4caf7d;
+    --blue: #4a9eff;
+    --red: #ff4f4f;
+    --mono: 'Space Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    max-width: 420px;
+    margin: 0 auto;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 20px 12px;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-family: var(--mono);
+    font-size: 15px;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .logo span { color: var(--text2); font-weight: 400; }
+  .topbar-right { display: flex; gap: 8px; align-items: center; }
+  .icon-btn {
+    width: 36px; height: 36px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .icon-btn:hover { border-color: var(--border2); background: var(--surface2); }
+  .icon-btn svg { width: 16px; height: 16px; stroke: var(--text2); fill: none; stroke-width: 1.8; }
+  .notif-dot {
+    position: absolute; top: 6px; right: 6px;
+    width: 7px; height: 7px;
+    background: var(--accent); border-radius: 50%;
+    border: 1.5px solid var(--bg);
+  }
+
+  /* GREETING */
+  .greeting {
+    padding: 20px 20px 0;
+  }
+  .greeting-time {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .greeting-text {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .greeting-sub {
+    font-size: 13px;
+    color: var(--text2);
+  }
+  .greeting-sub span { color: var(--green); }
+
+  /* ENERGY BANNER */
+  .energy-banner {
+    margin: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .energy-banner::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+  .energy-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .energy-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+  .energy-stat {}
+  .energy-stat-val {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .energy-stat-val.solar { color: var(--accent); }
+  .energy-stat-val.grid { color: var(--blue); }
+  .energy-stat-val.usage { color: var(--text2); }
+  .energy-stat-label {
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .energy-bar {
+    margin-top: 14px;
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .energy-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%);
+    border-radius: 2px;
+    width: 68%;
+  }
+  .energy-bar-label {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--text3);
+    font-family: var(--mono);
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 4px 20px 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    flex-shrink: 0;
+    padding: 7px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 13px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+    font-family: var(--sans);
+    font-weight: 500;
+  }
+  .nav-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #1a0d00;
+  }
+  .nav-tab:hover:not(.active) { border-color: var(--border2); color: var(--text); }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px 12px;
+  }
+  .section-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text3);
+  }
+  .section-action {
+    font-size: 12px;
+    color: var(--accent);
+    cursor: pointer;
+  }
+
+  /* ROOM CARDS */
+  .room-scroll {
+    padding: 0 20px;
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-bottom: 4px;
+  }
+  .room-scroll::-webkit-scrollbar { display: none; }
+  .room-card {
+    flex-shrink: 0;
+    width: 130px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .room-card:hover { border-color: var(--border2); }
+  .room-card.active {
+    border-color: var(--accent);
+    background: rgba(245,166,35,0.08);
+  }
+  .room-icon {
+    width: 32px; height: 32px;
+    background: var(--surface2);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 10px;
+  }
+  .room-card.active .room-icon { background: rgba(245,166,35,0.15); }
+  .room-icon svg { width: 16px; height: 16px; stroke: var(--text2); fill: none; stroke-width: 1.8; }
+  .room-card.active .room-icon svg { stroke: var(--accent); }
+  .room-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .room-devices {
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .room-status {
+    display: flex;
+    gap: 4px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+  }
+  .status-dot.on { background: var(--green); }
+  .status-dot.off { background: var(--text3); }
+  .status-dot.cam { background: var(--blue); }
+
+  /* DEVICE GRID */
+  .device-grid {
+    padding: 12px 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .device-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .device-card:hover { border-color: var(--border2); }
+  .device-card.on { border-color: rgba(245,166,35,0.3); background: rgba(245,166,35,0.05); }
+  .device-card.cam-on { border-color: rgba(74,158,255,0.3); background: rgba(74,158,255,0.05); }
+  .device-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .device-icon {
+    width: 28px; height: 28px;
+    background: var(--surface2);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .device-card.on .device-icon { background: rgba(245,166,35,0.15); }
+  .device-card.cam-on .device-icon { background: rgba(74,158,255,0.12); }
+  .device-icon svg { width: 14px; height: 14px; stroke: var(--text2); fill: none; stroke-width: 1.8; }
+  .device-card.on .device-icon svg { stroke: var(--accent); }
+  .device-card.cam-on .device-icon svg { stroke: var(--blue); }
+
+  /* TOGGLE */
+  .toggle {
+    width: 32px; height: 18px;
+    background: var(--surface2);
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .toggle.on { background: var(--accent); border-color: var(--accent); }
+  .toggle.cam-active { background: var(--blue); border-color: var(--blue); }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 12px; height: 12px;
+    background: var(--text3);
+    border-radius: 50%;
+    transition: all 0.2s;
+  }
+  .toggle.on::after, .toggle.cam-active::after {
+    left: 16px;
+    background: #fff;
+  }
+
+  .device-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .device-detail {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+  }
+  .device-card.on .device-detail { color: var(--accent); }
+  .device-card.cam-on .device-detail { color: var(--blue); }
+
+  /* BRIGHTNESS SLIDER */
+  .brightness-row {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brightness-track {
+    flex: 1;
+    height: 3px;
+    background: var(--surface2);
+    border-radius: 2px;
+    position: relative;
+  }
+  .brightness-fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+  .brightness-val {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    min-width: 24px;
+    text-align: right;
+  }
+
+  /* CAMERA FEED CARD */
+  .cam-card {
+    background: var(--surface);
+    border: 1px solid rgba(74,158,255,0.2);
+    border-radius: 14px;
+    overflow: hidden;
+    margin: 0 20px 12px;
+  }
+  .cam-feed {
+    background: #0a0c10;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .cam-feed-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .cam-feed svg { width: 28px; height: 28px; stroke: var(--text3); fill: none; stroke-width: 1.5; }
+  .cam-feed-text { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+  .cam-live-badge {
+    position: absolute;
+    top: 8px; left: 8px;
+    background: var(--red);
+    color: #fff;
+    font-size: 9px;
+    font-family: var(--mono);
+    letter-spacing: 0.1em;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+  .cam-info {
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cam-name { font-size: 13px; font-weight: 500; }
+  .cam-meta { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+
+  /* AUTOMATION CARDS */
+  .automation-list {
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .auto-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .auto-card:hover { border-color: var(--border2); }
+  .auto-icon {
+    width: 32px; height: 32px;
+    background: var(--surface2);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .auto-icon svg { width: 15px; height: 15px; stroke: var(--text2); fill: none; stroke-width: 1.8; }
+  .auto-info { flex: 1; }
+  .auto-name { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .auto-trigger { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+  .auto-badge {
+    font-size: 10px;
+    font-family: var(--mono);
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  .auto-badge.active { background: rgba(76,175,125,0.15); color: var(--green); }
+  .auto-badge.inactive { background: var(--surface2); color: var(--text3); }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 420px;
+    background: rgba(13,14,16,0.95);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 10px 0 20px;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 6px 0;
+    transition: all 0.15s;
+  }
+  .nav-item svg { width: 22px; height: 22px; stroke: var(--text3); fill: none; stroke-width: 1.6; }
+  .nav-item.active svg { stroke: var(--accent); }
+  .nav-label { font-size: 10px; color: var(--text3); font-family: var(--mono); letter-spacing: 0.05em; }
+  .nav-item.active .nav-label { color: var(--accent); }
+
+  .scroll-area { padding-bottom: 80px; }
+
+  /* SCENE STRIP */
+  .scene-strip {
+    display: flex;
+    gap: 8px;
+    padding: 0 20px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .scene-strip::-webkit-scrollbar { display: none; }
+  .scene-btn {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    border-radius: 22px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 12px;
+    color: var(--text2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--sans);
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .scene-btn:hover { border-color: var(--border2); color: var(--text); }
+  .scene-btn.active { background: rgba(245,166,35,0.1); border-color: var(--accent); color: var(--accent); }
+  .scene-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">NEXUS<span> HOME</span></div>
+  <div class="topbar-right">
+    <div class="icon-btn">
+      <!-- Search -->
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </div>
+    <div class="icon-btn">
+      <!-- Bell -->
+      <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <div class="notif-dot"></div>
+    </div>
+  </div>
+</div>
+
+<div class="scroll-area">
+
+  <!-- GREETING -->
+  <div class="greeting">
+    <div class="greeting-time">Monday, 02 Jun 2026 · 08:14</div>
+    <div class="greeting-text">Good morning</div>
+    <div class="greeting-sub"><span>12 devices active</span> · All systems nominal</div>
+  </div>
+
+  <!-- SCENE STRIP -->
+  <div class="scene-strip" style="margin-top:16px;">
+    <div class="scene-btn active" data-scene="scene.morning_routine">
+      <div class="scene-dot" style="background:var(--accent)"></div>
+      Morning
+    </div>
+    <div class="scene-btn" data-scene="scene.work_mode">
+      <div class="scene-dot" style="background:var(--blue)"></div>
+      Work
+    </div>
+    <div class="scene-btn" data-scene="scene.away_mode">
+      <div class="scene-dot" style="background:var(--text3)"></div>
+      Away
+    </div>
+    <div class="scene-btn" data-scene="scene.evening_relax">
+      <div class="scene-dot" style="background:#7b5ea7"></div>
+      Evening
+    </div>
+    <div class="scene-btn" data-scene="scene.night_mode">
+      <div class="scene-dot" style="background:var(--surface2)"></div>
+      Night
+    </div>
+  </div>
+
+  <!-- ENERGY BANNER -->
+  <div class="energy-banner">
+    <div class="energy-label">Fronius Solar · Live</div>
+    <div class="energy-row">
+      <div class="energy-stat">
+        <div class="energy-stat-val solar">4.2 kW</div>
+        <div class="energy-stat-label">Solar</div>
+      </div>
+      <div class="energy-stat">
+        <div class="energy-stat-val usage">2.8 kW</div>
+        <div class="energy-stat-label">Usage</div>
+      </div>
+      <div class="energy-stat">
+        <div class="energy-stat-val grid">+1.4 kW</div>
+        <div class="energy-stat-label">Exporting</div>
+      </div>
+    </div>
+    <div class="energy-bar">
+      <div class="energy-bar-fill"></div>
+    </div>
+    <div class="energy-bar-label">
+      <span>0 kW</span>
+      <span>68% solar coverage</span>
+      <span>6.2 kW</span>
+    </div>
+  </div>
+
+  <!-- ROOM TABS -->
+  <div class="nav-tabs">
+    <div class="nav-tab active">All Rooms</div>
+    <div class="nav-tab">Living Room</div>
+    <div class="nav-tab">Kitchen</div>
+    <div class="nav-tab">Bedroom</div>
+    <div class="nav-tab">Outdoor</div>
+    <div class="nav-tab">Garage</div>
+  </div>
+
+  <!-- ROOM CARDS -->
+  <div class="section-header">
+    <div class="section-title">Rooms</div>
+    <div class="section-action">Manage →</div>
+  </div>
+  <div class="room-scroll">
+    <div class="room-card active">
+      <div class="room-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <div class="room-name">Living Room</div>
+      <div class="room-devices">8 devices</div>
+      <div class="room-status">
+        <div class="status-dot on"></div>
+        <div class="status-dot on"></div>
+        <div class="status-dot on"></div>
+        <div class="status-dot cam"></div>
+        <div class="status-dot off"></div>
+      </div>
+    </div>
+    <div class="room-card">
+      <div class="room-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 2h18v8H3zM3 10h18v12H3z"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+      </div>
+      <div class="room-name">Kitchen</div>
+      <div class="room-devices">6 devices</div>
+      <div class="room-status">
+        <div class="status-dot on"></div>
+        <div class="status-dot off"></div>
+        <div class="status-dot cam"></div>
+      </div>
+    </div>
+    <div class="room-card">
+      <div class="room-icon">
+        <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-4 0v2"/></svg>
+      </div>
+      <div class="room-name">Bedroom</div>
+      <div class="room-devices">5 devices</div>
+      <div class="room-status">
+        <div class="status-dot off"></div>
+        <div class="status-dot off"></div>
+        <div class="status-dot on"></div>
+      </div>
+    </div>
+    <div class="room-card">
+      <div class="room-icon">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
+      </div>
+      <div class="room-name">Outdoor</div>
+      <div class="room-devices">9 devices</div>
+      <div class="room-status">
+        <div class="status-dot on"></div>
+        <div class="status-dot cam"></div>
+        <div class="status-dot cam"></div>
+        <div class="status-dot off"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAMERA FEED -->
+  <div style="margin-top:20px;">
+    <div class="section-header">
+      <div class="section-title">Cameras · Live</div>
+      <div class="section-action">All feeds →</div>
+    </div>
+    <div class="cam-card">
+      <div class="cam-feed" data-camera="camera.front_door">
+        <div class="cam-live-badge">● REC</div>
+        <div class="cam-feed-placeholder">
+          <svg viewBox="0 0 24 24"><path d="M23 7 16 12l7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          <div class="cam-feed-text">FRONT DOOR · HD</div>
+        </div>
+      </div>
+      <div class="cam-info">
+        <div>
+          <div class="cam-name">Front Door</div>
+          <div class="cam-meta">Motion detected 4 min ago</div>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4a9eff" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEVICES -->
+  <div style="margin-top:8px;">
+    <div class="section-header">
+      <div class="section-title">Living Room · Devices</div>
+      <div class="section-action">All →</div>
+    </div>
+    <div class="device-grid">
+
+      <div class="device-card on" data-entity="light.living_room_ceiling">
+        <div class="device-top">
+          <div class="device-icon">
+            <svg viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.1 1 3"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+          </div>
+          <div class="toggle on"></div>
+        </div>
+        <div class="device-name">Ceiling Light</div>
+        <div class="device-detail">80% · 2700K</div>
+        <div class="brightness-row">
+          <div class="brightness-track">
+            <div class="brightness-fill" style="width:80%"></div>
+          </div>
+          <div class="brightness-val">80%</div>
+        </div>
+      </div>
+
+      <div class="device-card on" data-entity="switch.tv_power">
+        <div class="device-top">
+          <div class="device-icon">
+            <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>
+          </div>
+          <div class="toggle on"></div>
+        </div>
+        <div class="device-name">TV Switch</div>
+        <div class="device-detail">On</div>
+      </div>
+
+      <div class="device-card" data-entity="light.living_room_floor_lamp">
+        <div class="device-top">
+          <div class="device-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 22V12M12 12C12 7 17 5 17 5M12 12C12 7 7 5 7 5"/><circle cx="12" cy="4" r="2"/></svg>
+          </div>
+          <div class="toggle"></div>
+        </div>
+        <div class="device-name">Floor Lamp</div>
+        <div class="device-detail">Off</div>
+      </div>
+
+      <div class="device-card cam-on" data-entity="camera.living_room">
+        <div class="device-top">
+          <div class="device-icon">
+            <svg viewBox="0 0 24 24"><path d="M23 7 16 12l7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          </div>
+          <div class="toggle cam-active"></div>
+        </div>
+        <div class="device-name">Living Cam</div>
+        <div class="device-detail">Recording</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- AUTOMATIONS -->
+  <div style="margin-top:8px;">
+    <div class="section-header">
+      <div class="section-title">Automations</div>
+      <div class="section-action">New +</div>
+    </div>
+    <div class="automation-list">
+      <div class="auto-card" data-entity="automation.morning_routine">
+        <div class="auto-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+        </div>
+        <div class="auto-info">
+          <div class="auto-name">Morning Routine</div>
+          <div class="auto-trigger">06:30 · Weekdays</div>
+        </div>
+        <div class="auto-badge active">ON</div>
+      </div>
+      <div class="auto-card" data-entity="automation.away_mode">
+        <div class="auto-icon">
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div class="auto-info">
+          <div class="auto-name">Away Mode</div>
+          <div class="auto-trigger">When no motion · 30 min</div>
+        </div>
+        <div class="auto-badge inactive">OFF</div>
+      </div>
+      <div class="auto-card" data-entity="automation.security_night">
+        <div class="auto-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="auto-info">
+          <div class="auto-name">Security Night</div>
+          <div class="auto-trigger">22:00 · Every night</div>
+        </div>
+        <div class="auto-badge active">ON</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- scroll-area -->
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="nav-item active">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span class="nav-label">Home</span>
+  </div>
+  <div class="nav-item">
+    <svg viewBox="0 0 24 24"><path d="M23 7 16 12l7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+    <span class="nav-label">Cameras</span>
+  </div>
+  <div class="nav-item">
+    <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    <span class="nav-label">Energy</span>
+  </div>
+  <div class="nav-item">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/><path d="M22.2 2.2a14 14 0 0 1 0 19.8M1.8 2.2a14 14 0 0 0 0 19.8"/></svg>
+    <span class="nav-label">Automations</span>
+  </div>
+  <div class="nav-item">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+    <span class="nav-label">Settings</span>
+  </div>
+</div>
+
+<!-- HA INTEGRATION LAYER -->
+<script>
+// ─── NEXUS_HA: Home Assistant WebSocket + REST Integration ──────────────────
+const NEXUS_HA = (() => {
+  let _config = { url: '', token: '', wsReconnectDelay: 2000, wsMaxReconnectDelay: 30000 };
+  let _ws = null, _msgId = 1, _reconnectDelay = 2000, _connected = false;
+  let _pendingCmds = new Map(), _stateListeners = new Map();
+  let _globalListeners = new Set(), _entityStates = new Map();
+  let _reconnectTimer = null, _connectionListeners = new Set();
+
+  const wsUrl = () => {
+    const base = _config.url.replace(/\/+$/, '');
+    const proto = base.startsWith('https') ? 'wss' : 'ws';
+    return `${proto}://${base.replace(/^https?:\/\//, '')}/api/websocket`;
+  };
+  const nextId = () => _msgId++;
+
+  function connect() {
+    if (_ws && (_ws.readyState === WebSocket.OPEN || _ws.readyState === WebSocket.CONNECTING)) return;
+    try {
+      _ws = new WebSocket(wsUrl());
+      _ws.onopen = () => {};
+      _ws.onmessage = (evt) => _handleMessage(JSON.parse(evt.data));
+      _ws.onerror = () => {};
+      _ws.onclose = () => {
+        _connected = false; _notifyConn(false);
+        _reconnectTimer = setTimeout(() => {
+          _reconnectDelay = Math.min(_reconnectDelay * 2, _config.wsMaxReconnectDelay);
+          connect();
+        }, _reconnectDelay);
+      };
+    } catch(e) { _notifyConn(false, 'connect_error'); }
+  }
+
+  function disconnect() {
+    if (_reconnectTimer) clearTimeout(_reconnectTimer);
+    if (_ws) _ws.close(); _ws = null; _connected = false;
+  }
+
+  function _handleMessage(msg) {
+    switch (msg.type) {
+      case 'auth_required':
+        _ws.send(JSON.stringify({ type: 'auth', access_token: _config.token })); break;
+      case 'auth_ok':
+        _connected = true; _reconnectDelay = _config.wsReconnectDelay;
+        _notifyConn(true); _subscribeEvents(); _fetchAllStates(); break;
+      case 'auth_invalid':
+        _notifyConn(false, 'auth_invalid'); disconnect(); break;
+      case 'result':
+        if (_pendingCmds.has(msg.id)) {
+          const { resolve, reject } = _pendingCmds.get(msg.id); _pendingCmds.delete(msg.id);
+          msg.success ? resolve(msg.result) : reject(new Error(msg.error?.message || 'HA error'));
+        } break;
+      case 'event':
+        if (msg.event?.event_type === 'state_changed') _handleStateChanged(msg.event.data); break;
+    }
+  }
+
+  function _handleStateChanged({ entity_id, new_state }) {
+    if (!new_state) return;
+    _entityStates.set(entity_id, new_state);
+    _stateListeners.get(entity_id)?.forEach(cb => cb(new_state));
+    _globalListeners.forEach(cb => cb(entity_id, new_state));
+  }
+
+  function _subscribeEvents() {
+    _ws.send(JSON.stringify({ id: nextId(), type: 'subscribe_events', event_type: 'state_changed' }));
+  }
+
+  async function _fetchAllStates() {
+    try {
+      const states = await _sendCmd({ id: nextId(), type: 'get_states' });
+      states.forEach(s => _entityStates.set(s.entity_id, s));
+      _globalListeners.forEach(cb => _entityStates.forEach((s, id) => cb(id, s)));
+    } catch(e) {}
+  }
+
+  function _sendCmd(msg) {
+    return new Promise((resolve, reject) => {
+      if (!_ws || _ws.readyState !== WebSocket.OPEN) { reject(new Error('Not connected')); return; }
+      _pendingCmds.set(msg.id, { resolve, reject });
+      _ws.send(JSON.stringify(msg));
+    });
+  }
+
+  function _notifyConn(connected, reason) {
+    _connectionListeners.forEach(cb => cb(connected, reason));
+  }
+
+  function init(url, token) { _config.url = url; _config.token = token; connect(); }
+  function onStateChange(entityId, cb) {
+    if (!_stateListeners.has(entityId)) _stateListeners.set(entityId, new Set());
+    _stateListeners.get(entityId).add(cb);
+    if (_entityStates.has(entityId)) cb(_entityStates.get(entityId));
+    return () => _stateListeners.get(entityId)?.delete(cb);
+  }
+  function onAnyStateChange(cb) { _globalListeners.add(cb); return () => _globalListeners.delete(cb); }
+  function onConnectionChange(cb) { _connectionListeners.add(cb); return () => _connectionListeners.delete(cb); }
+  function getState(id) { return _entityStates.get(id) || null; }
+  function getEntitiesByDomain(domain) {
+    const r = []; _entityStates.forEach((s, id) => { if (id.startsWith(domain+'.')) r.push(s); }); return r;
+  }
+  function callService(domain, service, data = {}) {
+    return _sendCmd({ id: nextId(), type: 'call_service', domain, service, service_data: data });
+  }
+  function toggle(entityId) { return callService(entityId.split('.')[0], 'toggle', { entity_id: entityId }); }
+  function setBrightness(entityId, pct) {
+    return callService('light', 'turn_on', { entity_id: entityId, brightness_pct: Math.round(pct) });
+  }
+  function activateScene(entityId) { return callService('scene', 'turn_on', { entity_id: entityId }); }
+
+  const FRONIUS = {
+    solar: 'sensor.fronius_power_photovoltaics',
+    grid:  'sensor.fronius_power_grid',
+    load:  'sensor.fronius_power_load',
+    bat:   'sensor.fronius_state_of_charge_battery',
+    yield: 'sensor.fronius_energy_day',
+  };
+  function getSolarData() {
+    const p = id => { const s = _entityStates.get(id); return s ? parseFloat(s.state) : null; };
+    const sW = p(FRONIUS.solar), gW = p(FRONIUS.grid), lW = p(FRONIUS.load);
+    return {
+      solarKw:  sW !== null ? (sW / 1000).toFixed(2) : null,
+      usageKw:  lW !== null ? (Math.abs(lW) / 1000).toFixed(2) : null,
+      gridKw:   gW !== null ? (Math.abs(gW) / 1000).toFixed(2) : null,
+      batterySoc: p(FRONIUS.bat),
+      dailyKwh: p(FRONIUS.yield) !== null ? p(FRONIUS.yield).toFixed(1) : null,
+      exporting: gW !== null ? gW < 0 : null,
+    };
+  }
+  function getCameraStreamUrl(entityId) {
+    const s = _entityStates.get(entityId);
+    const base = _config.url.replace(/\/+$/, '');
+    const tok = s?.attributes?.access_token;
+    return tok ? `${base}/api/camera_proxy_stream/${entityId}?token=${tok}`
+               : `${base}/api/camera_proxy_stream/${entityId}`;
+  }
+  function getCameraImageUrl(entityId) {
+    const s = _entityStates.get(entityId);
+    const base = _config.url.replace(/\/+$/, '');
+    const tok = s?.attributes?.access_token;
+    return tok ? `${base}/api/camera_proxy/${entityId}?token=${tok}`
+               : `${base}/api/camera_proxy/${entityId}`;
+  }
+  async function getAreas() { return _sendCmd({ id: nextId(), type: 'config/area_registry/list' }); }
+  async function getDevices(areaId = null) {
+    const d = await _sendCmd({ id: nextId(), type: 'config/device_registry/list' });
+    return areaId ? d.filter(x => x.area_id === areaId) : d;
+  }
+  function getEntityRegistry() { return _sendCmd({ id: nextId(), type: 'config/entity_registry/list' }); }
+  function getAutomations() { return getEntitiesByDomain('automation'); }
+  function setAutomation(id, on) { return callService('automation', on ? 'turn_on' : 'turn_off', { entity_id: id }); }
+  function triggerAutomation(id) { return callService('automation', 'trigger', { entity_id: id }); }
+
+  return {
+    init, connect, disconnect, get connected() { return _connected; },
+    onStateChange, onAnyStateChange, onConnectionChange,
+    getState, getEntitiesByDomain, callService, toggle, setBrightness, activateScene,
+    getSolarData, FRONIUS,
+    getCameraStreamUrl, getCameraImageUrl,
+    getAreas, getDevices, getEntityRegistry,
+    getAutomations, setAutomation, triggerAutomation,
+  };
+})();
+</script>
+
+<!-- HA SETUP OVERLAY & LIVE BINDING SCRIPT -->
+<script>
+// ─── SETUP OVERLAY ──────────────────────────────────────────────────────────
+const STORAGE_URL_KEY   = 'nexus_ha_url';
+const STORAGE_TOKEN_KEY = 'nexus_ha_token';
+
+function showSetupOverlay(errorMsg) {
+  const existing = document.getElementById('setup-overlay');
+  if (existing) existing.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'setup-overlay';
+  overlay.style.cssText = `
+    position:fixed;inset:0;background:rgba(13,14,16,0.97);z-index:9999;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:32px 24px;font-family:'DM Sans',sans-serif;
+  `;
+  overlay.innerHTML = `
+    <div style="font-family:'Space Mono',monospace;font-size:18px;color:#f5a623;letter-spacing:0.1em;margin-bottom:6px;">NEXUS HOME</div>
+    <div style="font-size:13px;color:#4a4845;margin-bottom:32px;font-family:'Space Mono',monospace;letter-spacing:0.08em;">CONNECT TO HOME ASSISTANT</div>
+    ${errorMsg ? `<div style="background:rgba(255,79,79,0.1);border:1px solid rgba(255,79,79,0.3);border-radius:10px;padding:10px 14px;margin-bottom:20px;font-size:12px;color:#ff4f4f;width:100%;text-align:center;">${errorMsg}</div>` : ''}
+    <div style="width:100%;margin-bottom:14px;">
+      <div style="font-size:11px;color:#4a4845;font-family:'Space Mono',monospace;letter-spacing:0.1em;margin-bottom:6px;">HA URL</div>
+      <input id="ha-url-input" type="text" placeholder="http://homeassistant.local:8123"
+        style="width:100%;background:#161719;border:1px solid rgba(255,255,255,0.1);border-radius:10px;
+               color:#f0ede8;font-size:14px;padding:12px 14px;outline:none;font-family:'DM Sans',sans-serif;"
+        value="${localStorage.getItem(STORAGE_URL_KEY) || ''}">
+    </div>
+    <div style="width:100%;margin-bottom:24px;">
+      <div style="font-size:11px;color:#4a4845;font-family:'Space Mono',monospace;letter-spacing:0.1em;margin-bottom:6px;">LONG-LIVED ACCESS TOKEN</div>
+      <input id="ha-token-input" type="password" placeholder="eyJ0eXAiOiJKV1Qi..."
+        style="width:100%;background:#161719;border:1px solid rgba(255,255,255,0.1);border-radius:10px;
+               color:#f0ede8;font-size:13px;padding:12px 14px;outline:none;font-family:'Space Mono',monospace;"
+        value="${localStorage.getItem(STORAGE_TOKEN_KEY) || ''}">
+      <div style="font-size:11px;color:#4a4845;margin-top:6px;">Profile → Long-Lived Access Tokens → Create Token</div>
+    </div>
+    <button id="ha-connect-btn"
+      style="width:100%;background:#f5a623;border:none;border-radius:12px;color:#1a0d00;
+             font-size:15px;font-weight:600;padding:14px;cursor:pointer;font-family:'DM Sans',sans-serif;
+             letter-spacing:0.02em;">
+      Connect
+    </button>
+  `;
+  document.body.appendChild(overlay);
+
+  document.getElementById('ha-connect-btn').onclick = () => {
+    const url   = document.getElementById('ha-url-input').value.trim();
+    const token = document.getElementById('ha-token-input').value.trim();
+    if (!url || !token) return;
+    localStorage.setItem(STORAGE_URL_KEY,   url);
+    localStorage.setItem(STORAGE_TOKEN_KEY, token);
+    overlay.remove();
+    startHA(url, token);
+  };
+}
+
+// ─── CONNECTION STATUS DOT ───────────────────────────────────────────────────
+function updateConnectionDot(connected, reason) {
+  let dot = document.getElementById('conn-dot');
+  if (!dot) {
+    dot = document.createElement('div');
+    dot.id = 'conn-dot';
+    dot.style.cssText = `
+      position:fixed;bottom:84px;right:16px;width:10px;height:10px;
+      border-radius:50%;z-index:200;transition:background 0.3s;
+      border:2px solid rgba(13,14,16,0.8);
+    `;
+    document.body.appendChild(dot);
+  }
+  if (reason === 'auth_invalid') {
+    dot.style.background = '#ff4f4f';
+    dot.title = 'Auth failed — tap to reconfigure';
+    dot.onclick = () => showSetupOverlay('Invalid token — please re-enter your Long-Lived Access Token.');
+  } else if (connected) {
+    dot.style.background = '#4caf7d';
+    dot.title = 'Connected to Home Assistant';
+    dot.onclick = null;
+  } else {
+    dot.style.background = '#f5a623';
+    dot.title = 'Reconnecting...';
+    dot.onclick = null;
+  }
+}
+
+// ─── LIVE DASHBOARD BINDING ─────────────────────────────────────────────────
+function startHA(url, token) {
+  NEXUS_HA.onConnectionChange((connected, reason) => {
+    updateConnectionDot(connected, reason);
+  });
+
+  // Live solar data binding
+  function updateSolarBanner() {
+    const d = NEXUS_HA.getSolarData();
+    if (!d.solarKw) return;
+    const solarEl  = document.querySelector('.energy-stat-val.solar');
+    const usageEl  = document.querySelector('.energy-stat-val.usage');
+    const gridEl   = document.querySelector('.energy-stat-val.grid');
+    const barFill  = document.querySelector('.energy-bar-fill');
+    const barLabel = document.querySelector('.energy-bar-label span:nth-child(2)');
+    if (solarEl)  solarEl.textContent  = `${d.solarKw} kW`;
+    if (usageEl)  usageEl.textContent  = `${d.usageKw} kW`;
+    if (gridEl) {
+      const sign = d.exporting === true ? '+' : d.exporting === false ? '-' : '';
+      gridEl.textContent = `${sign}${d.gridKw} kW`;
+      gridEl.style.color = d.exporting ? 'var(--accent)' : 'var(--blue)';
+      // Update the label too
+      const gridLabelEl = gridEl.nextElementSibling;
+      if (gridLabelEl) gridLabelEl.textContent = d.exporting ? 'Exporting' : 'Importing';
+    }
+    if (barFill && d.solarKw && d.usageKw) {
+      const pct = Math.min(100, Math.round((parseFloat(d.solarKw) / (parseFloat(d.usageKw) || 1)) * 100));
+      barFill.style.width = pct + '%';
+      if (barLabel) barLabel.textContent = `${pct}% solar coverage`;
+    }
+  }
+
+  // Subscribe to Fronius sensors
+  [NEXUS_HA.FRONIUS.solar, NEXUS_HA.FRONIUS.grid, NEXUS_HA.FRONIUS.load,
+   NEXUS_HA.FRONIUS.bat, NEXUS_HA.FRONIUS.yield].forEach(id => {
+    NEXUS_HA.onStateChange(id, () => updateSolarBanner());
+  });
+
+  // Live device card binding — lights and switches
+  NEXUS_HA.onAnyStateChange((entityId, state) => {
+    const domain = entityId.split('.')[0];
+
+    // Update active device count in greeting
+    const lights   = NEXUS_HA.getEntitiesByDomain('light').filter(s => s.state === 'on').length;
+    const switches = NEXUS_HA.getEntitiesByDomain('switch').filter(s => s.state === 'on').length;
+    const cameras  = NEXUS_HA.getEntitiesByDomain('camera').filter(s => s.state !== 'unavailable').length;
+    const activeCount = lights + switches + cameras;
+    const subEl = document.querySelector('.greeting-sub span');
+    if (subEl) subEl.textContent = `${activeCount} devices active`;
+
+    // Find any device card that has a data-entity attribute matching this entity
+    const card = document.querySelector(`[data-entity="${entityId}"]`);
+    if (!card) return;
+
+    const toggle  = card.querySelector('.toggle');
+    const detail  = card.querySelector('.device-detail');
+    const brightFill = card.querySelector('.brightness-fill');
+    const brightVal  = card.querySelector('.brightness-val');
+
+    const isOn = state.state === 'on';
+
+    if (toggle) {
+      if (domain === 'camera') {
+        toggle.className = `toggle ${isOn ? 'cam-active' : ''}`;
+        card.className   = `device-card ${isOn ? 'cam-on' : ''}`;
+      } else {
+        toggle.className = `toggle ${isOn ? 'on' : ''}`;
+        card.className   = `device-card ${isOn ? 'on' : ''}`;
+      }
+    }
+
+    if (detail) {
+      if (domain === 'light' && isOn) {
+        const bpct = state.attributes?.brightness_pct || Math.round((state.attributes?.brightness || 0) / 2.55);
+        const ct   = state.attributes?.color_temp_kelvin;
+        detail.textContent = ct ? `${bpct}% · ${ct}K` : `${bpct}%`;
+      } else if (domain === 'camera') {
+        detail.textContent = isOn ? 'Recording' : 'Offline';
+      } else {
+        detail.textContent = isOn ? 'On' : 'Off';
+      }
+    }
+
+    if (brightFill && brightVal && domain === 'light' && isOn) {
+      const bpct = state.attributes?.brightness_pct || Math.round((state.attributes?.brightness || 0) / 2.55);
+      brightFill.style.width = bpct + '%';
+      brightVal.textContent  = bpct + '%';
+    }
+  });
+
+  // Wire up toggle clicks on device cards
+  document.querySelectorAll('.device-card').forEach(card => {
+    const entityId = card.dataset.entity;
+    if (!entityId) return;
+    card.querySelector('.toggle')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      NEXUS_HA.toggle(entityId).catch(console.error);
+    });
+  });
+
+  // Wire up automation toggles
+  document.querySelectorAll('.auto-card').forEach(card => {
+    const entityId = card.dataset.entity;
+    if (!entityId) return;
+    NEXUS_HA.onStateChange(entityId, (state) => {
+      const badge = card.querySelector('.auto-badge');
+      if (!badge) return;
+      const isOn = state.state === 'on';
+      badge.textContent = isOn ? 'ON' : 'OFF';
+      badge.className   = `auto-badge ${isOn ? 'active' : 'inactive'}`;
+    });
+    card.addEventListener('click', () => {
+      const current = NEXUS_HA.getState(entityId);
+      if (current) NEXUS_HA.setAutomation(entityId, current.state !== 'on');
+    });
+  });
+
+  // Wire up scene buttons
+  document.querySelectorAll('.scene-btn').forEach(btn => {
+    const sceneId = btn.dataset.scene;
+    if (!sceneId) return;
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.scene-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      NEXUS_HA.activateScene(sceneId).catch(console.error);
+    });
+  });
+
+  // Wire up camera image thumbnails
+  document.querySelectorAll('.cam-feed[data-camera]').forEach(feedEl => {
+    const entityId = feedEl.dataset.camera;
+    NEXUS_HA.onStateChange(entityId, (state) => {
+      const imgUrl = NEXUS_HA.getCameraImageUrl(entityId);
+      if (!imgUrl) return;
+      let img = feedEl.querySelector('img.cam-live-img');
+      if (!img) {
+        img = document.createElement('img');
+        img.className = 'cam-live-img';
+        img.style.cssText = 'width:100%;height:100%;object-fit:cover;position:absolute;inset:0;';
+        feedEl.style.position = 'relative';
+        feedEl.insertBefore(img, feedEl.firstChild);
+      }
+      img.src = imgUrl + '&t=' + Date.now(); // cache-bust for refresh
+    });
+    // Refresh camera thumbnail every 10s
+    setInterval(() => {
+      const imgUrl = NEXUS_HA.getCameraImageUrl(entityId);
+      const img = feedEl.querySelector('img.cam-live-img');
+      if (img && imgUrl) img.src = imgUrl + '&t=' + Date.now();
+    }, 10000);
+  });
+
+  // Now initialise the WebSocket connection
+  NEXUS_HA.init(url, token);
+}
+
+// ─── BOOTSTRAP ──────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  const savedUrl   = localStorage.getItem('nexus_ha_url');
+  const savedToken = localStorage.getItem('nexus_ha_token');
+  if (savedUrl && savedToken) {
+    startHA(savedUrl, savedToken);
+  } else {
+    showSetupOverlay();
+  }
+
+  // Settings nav item — tap to reconfigure
+  document.querySelectorAll('.nav-item').forEach((item, i) => {
+    if (i === 4) { // Settings tab (index 4)
+      item.addEventListener('click', () => showSetupOverlay());
+    }
+  });
+});
+</script>
+
+</body>
+</html>
