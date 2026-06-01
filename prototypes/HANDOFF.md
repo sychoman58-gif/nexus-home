@@ -65,7 +65,7 @@ Colors:
 - Self-sufficiency donut ring (% solar coverage today)
 - Top consumers list with proportional bars (Air Con, Pool Pump, EV, TV, Lights)
 - Financial summary: solar value, feed-in earnings, import cost, net savings
-  → Default tariff: feed-in 6c/kWh, import 28c/kWh (Ausgrid — user should update)
+  → Default tariff: feed-in 6c/kWh, import 28c/kWh (Energex — user should update)
 
 ### 3. nexus_cameras.html — Cameras Screen
 - Stats strip: Online / Offline / Motion / Recording counts
