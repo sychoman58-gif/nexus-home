@@ -7,7 +7,7 @@ Platform: React Native (Expo), targeting Android (Samsung S24 Ultra)
 Hub: Home Assistant (HA) as the central integration layer
 Ecosystems: Google Home, Amazon Alexa, SmartThings — all feeding into HA
 Solar: Fronius inverter integrated via HA Fronius integration
-User location: Brisbane, Australia
+User location: Perth, Australia
 
 ---
 
@@ -65,7 +65,7 @@ Colors:
 - Self-sufficiency donut ring (% solar coverage today)
 - Top consumers list with proportional bars (Air Con, Pool Pump, EV, TV, Lights)
 - Financial summary: solar value, feed-in earnings, import cost, net savings
-  → Default tariff: feed-in 6c/kWh, import 28c/kWh (Energex — user should update)
+  → Default tariff: feed-in 6c/kWh, import 28c/kWh (Synergy — user should update)
 
 ### 3. nexus_cameras.html — Cameras Screen
 - Stats strip: Online / Offline / Motion / Recording counts
@@ -179,7 +179,7 @@ Device:       Samsung S24 Ultra (Android)
 HA version:   2026.5.4
 HA access:    Local network — http://homeassistant.local:8123
 HA token:     Long-Lived Access Token (stored in AsyncStorage)
-Location:     Brisbane, Australia (AEST UTC+10)
+Location:     Perth, Australia (AWST UTC+8)
 Devices:      ~50–100 (lights, switches, cameras)
 Solar:        Fronius inverter (~6 kW system)
 
