@@ -69,11 +69,16 @@ interface Config {
 // Edit these to match your actual entity IDs (Settings → Entities in HA)
 
 export const FRONIUS_ENTITIES = {
-  solar:      'sensor.fronius_power_photovoltaics',
-  grid:       'sensor.fronius_power_grid',
-  load:       'sensor.fronius_power_load',
-  battery:    'sensor.fronius_state_of_charge_battery',
-  dailyYield: 'sensor.fronius_energy_day',
+  solar:           'sensor.solarnet_power_photovoltaics',
+  gridExport:      'sensor.solarnet_power_grid_export',
+  gridImport:      'sensor.solarnet_power_grid_import',
+  load:            'sensor.solarnet_power_load_consumed',
+  batteryCharge:   'sensor.solarnet_power_battery_charge',
+  batteryDischarge:'sensor.solarnet_power_battery_discharge',
+  battery:         'sensor.byd_battery_box_premium_hv_state_of_charge',
+  dailyYield:      'sensor.solarnet_solar_daily_yield',
+  // Legacy aliases kept for compatibility
+  grid:            'sensor.solarnet_power_grid_export',
 } as const;
 
 // ─── SERVICE ──────────────────────────────────────────────────────────────────
@@ -283,21 +288,28 @@ const createHAService = () => {
   function getSolarData(): SolarData {
     const parse = (id: string): number | null => {
       const s = _entityStates.get(id);
-      return s ? parseFloat(s.state) : null;
+      if (!s || s.state === 'unavailable' || s.state === 'unknown') return null;
+      return parseFloat(s.state);
     };
-    const solarW   = parse(FRONIUS_ENTITIES.solar);
-    const gridW    = parse(FRONIUS_ENTITIES.grid);
-    const loadW    = parse(FRONIUS_ENTITIES.load);
-    const batSoc   = parse(FRONIUS_ENTITIES.battery);
-    const yieldKwh = parse(FRONIUS_ENTITIES.dailyYield);
+    // SolarNet entities are all in Watts
+    const solarW      = parse(FRONIUS_ENTITIES.solar);
+    const gridExportW = parse(FRONIUS_ENTITIES.gridExport);
+    const gridImportW = parse(FRONIUS_ENTITIES.gridImport);
+    const loadW       = parse(FRONIUS_ENTITIES.load);
+    const batSoc      = parse(FRONIUS_ENTITIES.battery);
+    const yieldWh     = parse(FRONIUS_ENTITIES.dailyYield);
+
+    // Net grid = export - import (positive = exporting)
+    const netGridW = gridExportW !== null && gridImportW !== null
+      ? gridExportW - gridImportW : gridExportW;
 
     return {
-      solarKw:      solarW  !== null ? (solarW  / 1000).toFixed(2) : null,
-      usageKw:      loadW   !== null ? (Math.abs(loadW) / 1000).toFixed(2) : null,
-      gridKw:       gridW   !== null ? (Math.abs(gridW) / 1000).toFixed(2) : null,
-      batterySoc:   batSoc,
-      dailyYieldKwh: yieldKwh !== null ? yieldKwh.toFixed(1) : null,
-      exporting:    gridW !== null ? gridW < 0 : null,
+      solarKw:       solarW  !== null ? (solarW  / 1000).toFixed(2) : null,
+      usageKw:       loadW   !== null ? (Math.abs(loadW) / 1000).toFixed(2) : null,
+      gridKw:        netGridW !== null ? (Math.abs(netGridW) / 1000).toFixed(2) : null,
+      batterySoc:    batSoc,
+      dailyYieldKwh: yieldWh !== null ? yieldWh.toFixed(1) : null,
+      exporting:     netGridW !== null ? netGridW > 0 : null,
     };
   }
 

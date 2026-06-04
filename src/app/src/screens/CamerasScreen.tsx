@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  Image,
   Modal,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { HAService } from '../services/HAService';
@@ -31,33 +33,55 @@ interface Camera {
 }
 
 const CAMERAS: Camera[] = [
-  { id: 'camera.front_door',   name: 'Front Door',   location: 'Outdoor',  status: 'online',  recording: true,  resolution: '2K',   filter: 'outdoor' },
-  { id: 'camera.driveway',     name: 'Driveway',     location: 'Outdoor',  status: 'motion',  recording: true,  resolution: '1080p', filter: 'outdoor' },
-  { id: 'camera.backyard',     name: 'Backyard',     location: 'Outdoor',  status: 'online',  recording: true,  resolution: '1080p', filter: 'outdoor' },
-  { id: 'camera.living_room',  name: 'Living Room',  location: 'Indoor',   status: 'online',  recording: false, resolution: '1080p', filter: 'indoor' },
-  { id: 'camera.garage',       name: 'Garage',       location: 'Garage',   status: 'online',  recording: true,  resolution: '1080p', filter: 'garage' },
-  { id: 'camera.side_gate',    name: 'Side Gate',    location: 'Outdoor',  status: 'online',  recording: true,  resolution: '1080p', filter: 'outdoor' },
-  { id: 'camera.back_patio',   name: 'Back Patio',   location: 'Outdoor',  status: 'offline', recording: false, resolution: '1080p', filter: 'outdoor' },
+  { id: 'camera.front_entry', name: 'Front Entry', location: 'Entrance', status: 'online', recording: true, resolution: '4K', filter: 'outdoor' },
+  { id: 'camera.carport',     name: 'Carport',     location: 'Carport',  status: 'online', recording: true, resolution: '4K', filter: 'outdoor' },
+  { id: 'camera.pergola',     name: 'Pergola',     location: 'Outdoor',  status: 'online', recording: true, resolution: '4K', filter: 'outdoor' },
 ];
 
 const FILTERS = ['All', 'Outdoor', 'Indoor', 'Motion', 'Garage'];
 
 const MOTION_EVENTS = [
-  { camera: 'Driveway',   time: '3:41 PM', type: 'Vehicle', icon: '🚗' },
-  { camera: 'Front Door', time: '2:18 PM', type: 'Person',  icon: '🚶' },
-  { camera: 'Side Gate',  time: '1:05 PM', type: 'Motion',  icon: '👁' },
-  { camera: 'Backyard',   time: '11:52 AM',type: 'Animal',  icon: '🐾' },
+  { camera: 'Front Entry', time: '6:20 AM', type: 'Person',  icon: '🚶' },
+  { camera: 'Carport',     time: '5:48 AM', type: 'Vehicle', icon: '🚗' },
+  { camera: 'Pergola',     time: '4:12 AM', type: 'Motion',  icon: '👁' },
 ];
 
-// ─── CAMERA FEED PLACEHOLDER ──────────────────────────────────────────────────
-function FeedPlaceholder({ offline }: { offline: boolean }) {
+// ─── CAMERA FEED ──────────────────────────────────────────────────────────────
+function CameraFeed({ entityId, offline, refreshMs = 5000 }: { entityId: string; offline: boolean; refreshMs?: number }) {
+  const [uri, setUri] = useState<string | null>(null);
+  const [error, setError] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const refresh = () => {
+    const url = HAService.getCameraImageUrl(entityId);
+    // Add cache-busting timestamp
+    setUri(`${url}&_t=${Date.now()}`);
+    setError(false);
+  };
+
+  useEffect(() => {
+    if (offline) return;
+    refresh();
+    timerRef.current = setInterval(refresh, refreshMs);
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, [entityId, offline]);
+
+  if (offline || error || !uri) {
+    return (
+      <View style={styles.feedPlaceholder}>
+        <Text style={{ fontSize: 22, opacity: offline ? 0.3 : 0.5 }}>📷</Text>
+        <Text style={styles.feedPlaceholderText}>{offline ? 'OFFLINE' : 'NO SIGNAL'}</Text>
+      </View>
+    );
+  }
+
   return (
-    <View style={styles.feedPlaceholder}>
-      <Text style={{ fontSize: 22, opacity: offline ? 0.3 : 0.5 }}>📷</Text>
-      <Text style={styles.feedPlaceholderText}>
-        {offline ? 'OFFLINE' : 'NO SIGNAL'}
-      </Text>
-    </View>
+    <Image
+      source={{ uri }}
+      style={{ width: '100%', height: '100%' }}
+      resizeMode="cover"
+      onError={() => setError(true)}
+    />
   );
 }
 
@@ -78,7 +102,7 @@ function CameraCard({ cam, onPress, singleCol }: { cam: Camera; onPress: () => v
     >
       {/* Feed area */}
       <View style={[styles.feed, singleCol && styles.feedSingle]}>
-        <FeedPlaceholder offline={isOffline} />
+        <CameraFeed entityId={cam.id} offline={isOffline} />
 
         {/* Top overlay */}
         <View style={styles.overlayTop}>
@@ -124,6 +148,7 @@ function CameraCard({ cam, onPress, singleCol }: { cam: Camera; onPress: () => v
 
 // ─── FULLSCREEN MODAL ─────────────────────────────────────────────────────────
 function FullscreenModal({ cam, onClose }: { cam: Camera | null; onClose: () => void }) {
+  const { width, height } = useWindowDimensions();
   if (!cam) return null;
   return (
     <Modal visible animationType="slide" onRequestClose={onClose}>
@@ -137,8 +162,8 @@ function FullscreenModal({ cam, onClose }: { cam: Camera | null; onClose: () => 
         </View>
 
         {/* Feed */}
-        <View style={styles.modalFeed}>
-          <FeedPlaceholder offline={cam.status === 'offline'} />
+        <View style={[styles.modalFeed, { width, height: height - 160 }]}>
+          <CameraFeed entityId={cam.id} offline={cam.status === 'offline'} refreshMs={3000} />
           {cam.recording && (
             <View style={[styles.recBadge, { position: 'absolute', top: 12, left: 16 }]}>
               <View style={styles.recDot} />

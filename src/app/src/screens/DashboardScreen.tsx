@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useHAConnection } from '../context/HAContext';
+import { useEntityState, useHAConnection } from '../context/HAContext';
 import { HAService, SolarData } from '../services/HAService';
 
 // ─── COLOURS (from design system) ────────────────────────────────────────────
@@ -28,20 +28,33 @@ const C = {
 
 // ─── MOCK DATA (replaces live HA data until connected) ────────────────────────
 const ROOMS = [
-  { id: 'living',  name: 'Living Room', devices: 6, dots: ['on','on','off','cam'] },
-  { id: 'kitchen', name: 'Kitchen',     devices: 4, dots: ['on','off','off'] },
-  { id: 'bedroom', name: 'Master Bed',  devices: 3, dots: ['off','off'] },
-  { id: 'garage',  name: 'Garage',      devices: 5, dots: ['off','cam','cam'] },
-  { id: 'outside', name: 'Outside',     devices: 3, dots: ['on','cam'] },
+  { id: 'lounge',   name: 'Lounge',    devices: 4, dots: ['on','on','cam'] },
+  { id: 'bedroom',  name: 'Bedroom',   devices: 4, dots: ['off','off'] },
+  { id: 'entrance', name: 'Entrance',  devices: 2, dots: ['cam','cam'] },
+  { id: 'carport',  name: 'Carport',   devices: 2, dots: ['off','cam'] },
+  { id: 'pergola',  name: 'Pergola',   devices: 1, dots: ['cam'] },
 ];
 
 const SCENES = ['Morning', 'Work', 'Away', 'Evening', 'Night'];
 
 const DEVICES = [
-  { id: 'light.living_room_ceiling', name: 'Ceiling Light', type: 'light', on: true,  detail: '72%' },
-  { id: 'light.living_room_floor_lamp', name: 'Floor Lamp', type: 'light', on: false, detail: 'Off' },
-  { id: 'switch.tv_power',           name: 'TV',           type: 'switch', on: true,  detail: 'On' },
-  { id: 'camera.front_door',         name: 'Front Door',   type: 'camera', on: true,  detail: 'REC' },
+  // Lights
+  { id: 'light.dining_light',              name: 'Dining Light',    type: 'light',  on: false, detail: 'Off' },
+  { id: 'light.floorstander',              name: 'Floorstander',    type: 'light',  on: false, detail: 'Off' },
+  { id: 'light.lamp',                      name: 'Lamp',            type: 'light',  on: false, detail: 'Off' },
+  { id: 'light.candle',                    name: 'Candle',          type: 'light',  on: false, detail: 'Off' },
+  { id: 'light.tube',                      name: 'Tube',            type: 'light',  on: false, detail: 'Off' },
+  { id: 'light.b1',                        name: 'Bedroom B1',      type: 'light',  on: false, detail: 'Off' },
+  { id: 'light.b2',                        name: 'Bedroom B2',      type: 'light',  on: false, detail: 'Off' },
+  { id: 'light.d1',                        name: 'D1',              type: 'light',  on: false, detail: 'Off' },
+  { id: 'light.d2',                        name: 'D2',              type: 'light',  on: false, detail: 'Off' },
+  { id: 'light.d3',                        name: 'D3',              type: 'light',  on: false, detail: 'Off' },
+  { id: 'light.controller_rgb_d81bf6',     name: 'RGB D81BF6',      type: 'light',  on: false, detail: 'Off' },
+  { id: 'light.controller_rgb_ir_01fdae',  name: 'RGB IR 01FDAE',   type: 'light',  on: false, detail: 'Off' },
+  // Cameras
+  { id: 'camera.front_entry', name: 'Front Entry', type: 'camera', on: true, detail: 'REC' },
+  { id: 'camera.carport',     name: 'Carport',     type: 'camera', on: true, detail: 'REC' },
+  { id: 'camera.pergola',     name: 'Pergola',     type: 'camera', on: true, detail: 'REC' },
 ];
 
 // ─── HELPERS ──────────────────────────────────────────────────────────────────
@@ -206,12 +219,45 @@ function Toggle({ on, onPress, type = 'light' }: { on: boolean; onPress: () => v
   );
 }
 
+function DeviceCard({ device }: { device: typeof DEVICES[0] }) {
+  const haState = useEntityState(device.id);
+  const isOn = haState ? haState.state === 'on' : device.on;
+  const brightness = haState?.attributes?.brightness_pct as number | undefined;
+  const detail = isOn ? (brightness ? `${Math.round(brightness)}%` : 'On') : 'Off';
+
+  const toggle = () => HAService.toggle(device.id).catch(() => {});
+
+  return (
+    <TouchableOpacity
+      key={device.id}
+      style={[s.deviceCard, isOn && (device.type === 'camera' ? s.deviceCardCam : s.deviceCardOn)]}
+      onPress={toggle}
+      activeOpacity={0.8}
+    >
+      <View style={s.deviceTop}>
+        <View style={[s.deviceIcon, isOn && (device.type === 'camera' ? s.deviceIconCam : s.deviceIconOn)]}>
+          <Text style={{ fontSize: 13 }}>
+            {device.type === 'light' ? '💡' : device.type === 'camera' ? '📷' : '📺'}
+          </Text>
+        </View>
+        <Toggle on={isOn} onPress={toggle} type={device.type} />
+      </View>
+      <Text style={s.deviceName}>{device.name}</Text>
+      <Text style={[s.deviceDetail, isOn && (device.type === 'camera' ? { color: C.blue } : { color: C.accent })]}>
+        {detail}
+      </Text>
+      {device.type === 'light' && isOn && brightness && (
+        <View style={s.brightnessRow}>
+          <View style={s.brightnessTrack}>
+            <View style={[s.brightnessFill, { width: brightness }]} />
+          </View>
+        </View>
+      )}
+    </TouchableOpacity>
+  );
+}
+
 function DeviceGrid() {
-  const [devices, setDevices] = useState(DEVICES);
-  const toggle = (id: string) => {
-    setDevices(prev => prev.map(d => d.id === id ? { ...d, on: !d.on } : d));
-    HAService.toggle(id).catch(() => {});
-  };
   return (
     <>
       <View style={s.sectionHeader}>
@@ -219,33 +265,8 @@ function DeviceGrid() {
         <TouchableOpacity><Text style={s.sectionAction}>See all</Text></TouchableOpacity>
       </View>
       <View style={s.deviceGrid}>
-        {devices.map(device => (
-          <TouchableOpacity
-            key={device.id}
-            style={[s.deviceCard, device.on && (device.type === 'camera' ? s.deviceCardCam : s.deviceCardOn)]}
-            onPress={() => toggle(device.id)}
-            activeOpacity={0.8}
-          >
-            <View style={s.deviceTop}>
-              <View style={[s.deviceIcon, device.on && (device.type === 'camera' ? s.deviceIconCam : s.deviceIconOn)]}>
-                <Text style={{ fontSize: 13 }}>
-                  {device.type === 'light' ? '💡' : device.type === 'camera' ? '📷' : '📺'}
-                </Text>
-              </View>
-              <Toggle on={device.on} onPress={() => toggle(device.id)} type={device.type} />
-            </View>
-            <Text style={s.deviceName}>{device.name}</Text>
-            <Text style={[s.deviceDetail, device.on && (device.type === 'camera' ? { color: C.blue } : { color: C.accent })]}>
-              {device.detail}
-            </Text>
-            {device.type === 'light' && device.on && (
-              <View style={s.brightnessRow}>
-                <View style={s.brightnessTrack}>
-                  <View style={[s.brightnessFill, { width: parseInt(device.detail) || 0 }]} />
-                </View>
-              </View>
-            )}
-          </TouchableOpacity>
+        {DEVICES.map(device => (
+          <DeviceCard key={device.id} device={device} />
         ))}
       </View>
     </>

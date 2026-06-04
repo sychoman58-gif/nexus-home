@@ -185,21 +185,26 @@ export default function EnergyScreen() {
   const [chartWidth, setChartWidth] = useState(300);
 
   useEffect(() => {
+    // Load immediately on mount
+    setSolar(HAService.getSolarData());
     const unsub = HAService.onAnyStateChange(() => setSolar(HAService.getSolarData()));
     return unsub;
   }, []);
 
-  const solarKwh  = '18.4';
-  const usageKwh  = '12.1';
-  const exportKwh = '6.3';
-  const suffPct   = Math.min(100, Math.round((parseFloat(solarKwh) / parseFloat(usageKwh)) * 100));
+  // Live values from Fronius — fall back to 0 if not yet loaded
+  const solarKwh  = solar?.dailyYieldKwh ?? '0.0';
+  const exportKwh = solar?.gridKw        ?? '0.0';
+  const usageKwh  = solar?.usageKw       ?? '0.0';
+  const suffPct   = parseFloat(usageKwh) > 0
+    ? Math.min(100, Math.round((parseFloat(solarKwh) / parseFloat(usageKwh)) * 100))
+    : 0;
 
   const feedInRate  = 0.06;
   const importRate  = 0.28;
   const solarValue  = (parseFloat(solarKwh) * importRate).toFixed(2);
   const feedIn      = (parseFloat(exportKwh) * feedInRate).toFixed(2);
   const importCost  = '0.00';
-  const netSavings  = (parseFloat(solarValue)).toFixed(2);
+  const netSavings  = (parseFloat(solarValue) + parseFloat(feedIn)).toFixed(2);
 
   return (
     <View style={styles.root}>
@@ -240,16 +245,15 @@ export default function EnergyScreen() {
         {/* Hero stats */}
         <View style={styles.heroRow}>
           {[
-            { label: 'Generated', val: solarKwh,  color: C.accent, delta: '↑ +2.1', up: true },
-            { label: 'Consumed',  val: usageKwh,  color: C.blue,   delta: '↓ -0.8', up: false },
-            { label: 'Exported',  val: exportKwh, color: C.green,  delta: '↑ +1.4', up: true },
-          ].map(({ label, val, color, delta, up }) => (
+            { label: 'Generated', val: solarKwh,  color: C.accent },
+            { label: 'Consumed',  val: usageKwh,  color: C.blue },
+            { label: 'Exported',  val: exportKwh, color: C.green },
+          ].map(({ label, val, color }) => (
             <View key={label} style={styles.heroStat}>
               <View style={[styles.heroAccent, { backgroundColor: color }]} />
               <Text style={styles.heroLabel}>{label.toUpperCase()}</Text>
               <Text style={[styles.heroVal, { color }]}>{val}</Text>
               <Text style={styles.heroUnit}>kWh today</Text>
-              <Text style={[styles.heroDelta, { color: up ? C.green : C.red }]}>{delta}</Text>
             </View>
           ))}
         </View>

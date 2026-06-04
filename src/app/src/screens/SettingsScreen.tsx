@@ -1,11 +1,17 @@
-import React, { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { useEffect, useState } from 'react';
 import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useHAConnection } from '../context/HAContext';
 
 export default function SettingsScreen() {
   const { connected, connecting, connectionError, connect, disconnect } = useHAConnection();
-  const [url, setUrl]     = useState('http://homeassistant.local:8123');
+  const [url, setUrl]     = useState('');
   const [token, setToken] = useState('');
+
+  useEffect(() => {
+    AsyncStorage.getItem('@nexus/ha_url').then(v => { if (v) setUrl(v); });
+    AsyncStorage.getItem('@nexus/ha_token').then(v => { if (v) setToken(v); });
+  }, []);
 
   const handleConnect = async () => {
     if (!url || !token) {
